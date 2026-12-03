@@ -513,8 +513,9 @@ updateInstrumentYears();
 //  GOOGLE REVIEWS (self-hosted; replaces the old Elfsight widget)
 //  reviews.json is refreshed hourly by .github/workflows/google-reviews.yml.
 //  It is fetched only when the visitor scrolls near #reviews, rendered into
-//  .review-card elements, then paginated into a carousel: up to
-//  data-per-page cards per page on desktop / data-per-page-mobile at ≤768px,
+//  .review-card elements, then paginated into a carousel. Each page is a grid of
+//  data-columns × data-rows cards on desktop, data-columns-mobile ×
+//  data-rows-mobile at ≤768px,
 //  auto-advancing every data-autoplay-seconds (0 = off).
 //  Review text comes from the public, so it is only ever set via textContent.
 // ============================================================================
@@ -604,8 +605,12 @@ updateInstrumentYears();
   }
 
   function carousel(host, cards) {
-    const perDesktop = Math.max(1, parseInt(mount.dataset.perPage, 10) || 3);
-    const perMobile = Math.max(1, parseInt(mount.dataset.perPageMobile, 10) || 1);
+    const num = (v, d) => Math.max(1, parseInt(v, 10) || d);
+    const ds = mount.dataset;
+    const layout = {
+      desktop: { cols: num(ds.columns, 3), rows: num(ds.rows, 2) },
+      mobile: { cols: num(ds.columnsMobile, 1), rows: num(ds.rowsMobile, 2) },
+    };
     const rawSec = parseFloat(mount.dataset.autoplaySeconds);
     const autoplayMs = (Number.isFinite(rawSec) ? rawSec : 12) * 1000;
     const mql = window.matchMedia("(max-width: 768px)");
@@ -614,10 +619,12 @@ updateInstrumentYears();
     function render() {
       if (stopTimer) { stopTimer(); stopTimer = null; }
       host.replaceChildren();
-      const perPage = mql.matches ? perMobile : perDesktop;
+      const { cols, rows } = mql.matches ? layout.mobile : layout.desktop;
+      const perPage = cols * rows;
+      host.style.setProperty("--review-cols", cols);
 
       // Balanced pages: as few pages as fit perPage, reviews spread evenly
-      // (e.g. 7 at 3/page → 3 + 2 + 2), each review shown exactly once.
+      // (e.g. 14 at 6/page → 5 + 5 + 4), each review shown exactly once.
       const pages = [];
       const pageCount = Math.ceil(cards.length / perPage);
       const base = Math.floor(cards.length / pageCount);

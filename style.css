@@ -903,19 +903,22 @@ a.reviews-cta:focus-visible {
 }
 
 .reviews-grid {
+  --gap: 1.25rem;
   display: flex;
+  flex-wrap: wrap;               /* rows; a short last row stays centred */
   justify-content: center;
   align-items: stretch;
-  gap: 1.25rem;
+  gap: var(--gap);
   margin: 0 auto;
 }
 .review-card {
   background: var(--card-bg);
   border-radius: 12px;
   padding: 1.25rem;
-  flex: 1 1 0;
+  /* --review-cols is set per breakpoint by script.js (data-columns / data-columns-mobile) */
+  flex: 0 0 calc((100% - (var(--review-cols, 3) - 1) * var(--gap)) / var(--review-cols, 3));
+  box-sizing: border-box;
   min-width: 0;
-  max-width: 340px;
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -958,7 +961,7 @@ a.reviews-cta:focus-visible {
 }
 .rc-viewport { flex: 1; min-width: 0; overflow: hidden; }
 .rc-track { display: flex; align-items: flex-start; transition: transform 0.4s ease; }
-.rc-slide { min-width: 100%; }
+.rc-slide { min-width: 100%; box-sizing: border-box; padding: 0 2px; } /* padding stops a 1px sliver of the next page peeking in */
 
 .vc-btn {
   flex: 0 0 auto;
@@ -997,5 +1000,4 @@ a.reviews-cta:focus-visible {
 @media (max-width: 768px) {
   .vc-btn { padding: 8px 10px; font-size: 1rem; }
   .reviews-carousel { gap: 0.5rem; }
-  .review-card { max-width: 100%; }
 }

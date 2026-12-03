@@ -517,7 +517,7 @@ updateInstrumentYears();
 //  data-* attributes on .google-reviews, filled from content.json's reviewsDisplay
 //  (editor: Content → Reviews). Each page is a grid of data-columns × data-rows
 //  cards on desktop, data-columns-mobile × data-rows-mobile at ≤768px; text is
-//  clamped to data-max-lines (0 = never); data-show-photos/-date/-links toggle
+//  clamped to data-max-lines / data-max-lines-mobile (0 = never); data-show-photos/-date/-links toggle
 //  those parts of each card; data-min-rating hides reviews below that many stars
 //  and data-hidden (space-separated review ids) hides individual reviews;
 //  auto-advancing every data-autoplay-seconds (0 = off).
@@ -549,9 +549,15 @@ updateInstrumentYears();
     date: flag(mount.dataset.showDate, false),
     links: flag(mount.dataset.showLinks, false),
   };
-  const maxLines = parseInt(mount.dataset.maxLines, 10);
-  if (maxLines === 0) mount.classList.add("no-clamp");
-  else if (maxLines > 0) mount.style.setProperty("--review-lines", maxLines);
+  // Lines of text before "Read more": desktop / phones (phones fall back to desktop; 0 = never clamp).
+  const lineSetting = v => { const n = parseInt(v, 10); return n >= 0 ? n : null; };
+  const lines = { desktop: lineSetting(mount.dataset.maxLines), mobile: lineSetting(mount.dataset.maxLinesMobile) };
+  function applyClamp(isMobile) {
+    const n = isMobile && lines.mobile !== null ? lines.mobile : lines.desktop;
+    mount.classList.toggle("no-clamp", n === 0);
+    if (n > 0) mount.style.setProperty("--review-lines", n);
+    else mount.style.removeProperty("--review-lines"); // CSS default (7)
+  }
 
   const relTime = iso => {
     const t = Date.parse(iso);
@@ -648,6 +654,7 @@ updateInstrumentYears();
     function render() {
       if (stopTimer) { stopTimer(); stopTimer = null; }
       host.replaceChildren();
+      applyClamp(mql.matches); // before markOverflow() below measures the cards
       const { cols, rows } = mql.matches ? layout.mobile : layout.desktop;
       const perPage = cols * rows;
       host.style.setProperty("--review-cols", cols);

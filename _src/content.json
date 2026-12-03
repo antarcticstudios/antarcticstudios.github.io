@@ -48,6 +48,7 @@
     "rowsMobile": 2,
     "autoplaySeconds": 20,
     "maxLines": 6,
+    "maxLinesMobile": 4,
     "showPhotos": true,
     "showDate": false,
     "showLinks": false,

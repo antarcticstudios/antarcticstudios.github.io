@@ -513,9 +513,13 @@ updateInstrumentYears();
 //  GOOGLE REVIEWS (self-hosted; replaces the old Elfsight widget)
 //  reviews.json is refreshed hourly by .github/workflows/google-reviews.yml.
 //  It is fetched only when the visitor scrolls near #reviews, rendered into
-//  .review-card elements, then paginated into a carousel. Each page is a grid of
-//  data-columns × data-rows cards on desktop, data-columns-mobile ×
-//  data-rows-mobile at ≤768px,
+//  .review-card elements, then paginated into a carousel. All display options are
+//  data-* attributes on .google-reviews, filled from content.json's reviewsDisplay
+//  (editor: Content → Reviews). Each page is a grid of data-columns × data-rows
+//  cards on desktop, data-columns-mobile × data-rows-mobile at ≤768px; text is
+//  clamped to data-max-lines (0 = never); data-show-photos/-date/-links toggle
+//  those parts of each card; data-min-rating hides reviews below that many stars
+//  and data-hidden (space-separated review ids) hides individual reviews;
 //  auto-advancing every data-autoplay-seconds (0 = off).
 //  Review text comes from the public, so it is only ever set via textContent.
 // ============================================================================
@@ -538,17 +542,40 @@ updateInstrumentYears();
     a.rel = "noopener";
     return a;
   };
+  // Display options (template renders booleans as "true"/"false"; empty = default).
+  const flag = (v, d) => (v === "true" ? true : v === "false" ? false : d);
+  const opts = {
+    photos: flag(mount.dataset.showPhotos, true),
+    date: flag(mount.dataset.showDate, false),
+    links: flag(mount.dataset.showLinks, false),
+  };
+  const maxLines = parseInt(mount.dataset.maxLines, 10);
+  if (maxLines === 0) mount.classList.add("no-clamp");
+  else if (maxLines > 0) mount.style.setProperty("--review-lines", maxLines);
+
+  const relTime = iso => {
+    const t = Date.parse(iso);
+    if (!t || !window.Intl || !Intl.RelativeTimeFormat) return "";
+    const fmt = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+    const days = Math.round((t - Date.now()) / 86400000);
+    if (days > -30) return fmt.format(days, "day");
+    if (days > -365) return fmt.format(Math.round(days / 30.4), "month");
+    return fmt.format(Math.round(days / 365), "year");
+  };
+
   const stars = rating => {
     const r = Math.round(Number(rating) || 0);
     const s = el("span", "review-stars", "★".repeat(r) + "☆".repeat(Math.max(0, 5 - r)));
     s.setAttribute("aria-label", r + " out of 5 stars");
     return s;
   };
-  function card(r) {
+  // With links on, the name opens the review on Google Maps when its exact link is known
+  // (r.url), otherwise the profile's list of reviews (fallbackUrl).
+  function card(r, fallbackUrl) {
     const c = el("article", "review-card");
 
     const head = el("div", "review-head");
-    const photo = safeUrl(r.authorPhoto);
+    const photo = opts.photos && safeUrl(r.authorPhoto);
     if (photo) {
       const img = el("img", "review-avatar");
       img.src = photo;
@@ -560,7 +587,10 @@ updateInstrumentYears();
       head.appendChild(img);
     }
     const who = el("div", "review-who");
-    who.appendChild(el("span", "review-name", r.author)); // plain text: Google gives no review link for new reviews
+    const href = opts.links && (safeUrl(r.url) || fallbackUrl);
+    who.appendChild(href ? link(href, "review-name", r.author) : el("span", "review-name", r.author));
+    const when = opts.date && relTime(r.publishTime);
+    if (when) who.appendChild(el("span", "review-date", when));
     head.appendChild(who);
     c.appendChild(head);
 
@@ -706,12 +736,16 @@ updateInstrumentYears();
 
   function show(data) {
     const place = (data && data.place) || {};
-    const reviews = ((data && data.reviews) || []).filter(r => r && !r.hidden && r.text);
+    const minRating = parseFloat(mount.dataset.minRating) || 1;
+    const hiddenIds = new Set((mount.dataset.hidden || "").split(/\s+/).filter(Boolean));
+    const reviews = ((data && data.reviews) || [])
+      .filter(r => r && !r.hidden && !hiddenIds.has(r.id) && r.text && (Number(r.rating) || 0) >= minRating);
     mount.replaceChildren(summary(place));
     if (!reviews.length) return; // summary links still point visitors at Google
     const host = el("div", "reviews-host");
     mount.appendChild(host);
-    carousel(host, reviews.map(card));
+    const fallbackUrl = safeUrl(place.reviewsUrl) || safeUrl(place.url);
+    carousel(host, reviews.map(r => card(r, fallbackUrl)));
   }
 
   const load = () =>

@@ -17,8 +17,9 @@
 //    be added by hand (any id not starting "places/", e.g. "manual-1"); when Google returns a
 //    review by the same author, Google's copy replaces the hand-added one.
 //
-// Both: GOOGLE_PLACE_ID (defaults to Antarctic Music Studios), MIN_RATING (default 3; lower
-// ratings and text-less ratings are not published). "hidden": true on a review in reviews.json
+// Both: GOOGLE_PLACE_ID (defaults to Antarctic Music Studios), MIN_RATING (default 1 = keep every
+// rating; text-less ratings are never kept). The star cutoff shown on the site and per-review
+// hiding are set in the website editor (content.json → reviewsDisplay.minRating / .hidden). "hidden": true on a review in reviews.json
 // hides it on the site and survives later runs (matched by id, else by author name).
 // The file is only rewritten when something visible changed, so quiet hours make no commit.
 
@@ -29,7 +30,7 @@ import { accessToken, findLocation, listReviews, originalText, explain, STARS } 
 const OUT = fileURLToPath(new URL('../../reviews.json', import.meta.url));
 const env = process.env;
 const PLACE_ID = env.GOOGLE_PLACE_ID || 'ChIJg-AyWRf1K4gR1kd4rYqOGpc';
-const MIN_RATING = Number(env.MIN_RATING || 3);
+const MIN_RATING = Number(env.MIN_RATING || 1);
 const useGbp = Boolean(env.GBP_CLIENT_ID && env.GBP_CLIENT_SECRET && env.GBP_REFRESH_TOKEN);
 
 if (!useGbp && !env.GOOGLE_PLACES_API_KEY) {
@@ -168,6 +169,7 @@ const out = {
     count: src.place.count ?? ep.count ?? 0,
     url: src.place.url || ep.url || '',
     writeReviewUrl: `https://search.google.com/local/writereview?placeid=${PLACE_ID}`,
+    reviewsUrl: `https://search.google.com/local/reviews?placeid=${PLACE_ID}`,
   },
   reviews,
 };

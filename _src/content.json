@@ -41,6 +41,19 @@
     "equipmentHeading": "Studio Equipment & Gear List",
     "equipmentBlurb": "Explore the microphones, instruments, amps, and software available at Antarctic Music Studios. We use professional gear for every session and production."
   },
+  "reviewsDisplay": {
+    "columns": 4,
+    "rows": 2,
+    "columnsMobile": 1,
+    "rowsMobile": 2,
+    "autoplaySeconds": 20,
+    "maxLines": 6,
+    "showPhotos": true,
+    "showDate": false,
+    "showLinks": false,
+    "minRating": 3,
+    "hidden": []
+  },
   "equipment": {
     "columns": [
       {

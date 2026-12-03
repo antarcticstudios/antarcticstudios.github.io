@@ -935,10 +935,12 @@ a.reviews-cta:focus-visible {
   white-space: pre-line;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 7;
-  line-clamp: 7;
+  -webkit-line-clamp: var(--review-lines, 7); /* set from data-max-lines by script.js */
+  line-clamp: var(--review-lines, 7);
   overflow: hidden;
 }
+.review-date { font-size: 0.85rem; color: var(--text-subtle); }
+.google-reviews.no-clamp .review-text,
 .review-card.expanded .review-text { -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
 .review-more {
   align-self: flex-start;

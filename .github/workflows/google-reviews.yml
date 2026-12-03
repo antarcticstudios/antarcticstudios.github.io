@@ -1,11 +1,13 @@
 name: Update Google reviews
 
-# Hourly: pull the latest Google reviews into reviews.json and push only if something changed.
+# Pulls the latest Google reviews into reviews.json and pushes only if something changed.
 # Needs repo secrets GBP_CLIENT_ID/GBP_CLIENT_SECRET/GBP_REFRESH_TOKEN (all reviews) or GOOGLE_PLACES_API_KEY (5 at a time).
-# "Run workflow" on the Actions tab runs it on demand.
+#
+# No `schedule:` on purpose — GitHub's scheduler never fired for this repo. It is started hourly
+# (minute 23) by a cron job on Alex's Raspberry Pi running:
+#   gh workflow run google-reviews.yml -R antarcticstudios/antarcticstudios.github.io --ref master
+# "Run workflow" on the Actions tab runs it by hand.
 on:
-  schedule:
-    - cron: "23 * * * *" # minute 23 of every hour (off the :00 rush, when GitHub delays scheduled runs)
   workflow_dispatch:
 
 permissions:

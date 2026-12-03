@@ -1,101 +1,182 @@
 #!/usr/bin/env node
-// Fetches the studio's Google reviews and merges them into reviews.json (repo root),
-// which script.js renders into the #reviews section. Run hourly by
-// .github/workflows/google-reviews.yml; zero dependencies (Node 18+ for global fetch).
+// Fetches the studio's Google reviews into reviews.json (repo root), which script.js renders
+// into the #reviews section. Run hourly by .github/workflows/google-reviews.yml; zero
+// dependencies (Node 18+ for global fetch).
 //
-//   GOOGLE_PLACES_API_KEY=... node .github/scripts/fetch-google-reviews.mjs
+// Two sources — the first one configured wins:
 //
-// Env:
-//   GOOGLE_PLACES_API_KEY  required — a key with "Places API (New)" enabled
-//   GOOGLE_PLACE_ID        optional — defaults to Antarctic Music Studios
-//   MIN_RATING             optional — reviews below this star rating are not published (default 3)
+// 1. Google Business Profile API (preferred: returns EVERY review, newest first)
+//      GBP_CLIENT_ID, GBP_CLIENT_SECRET, GBP_REFRESH_TOKEN   (get the token once with gbp-auth.mjs)
+//      GBP_LOCATION   optional "accounts/…/locations/…"; found automatically from the place id
+//    This list is complete, so reviews.json is REPLACED by it (a review deleted on Google
+//    disappears here too).
 //
-// Google only ever returns 5 reviews per request, so reviews already in the file are KEPT
-// (merged by their Google id) — the list grows as new reviews come in. To hide one from the
-// site, set "hidden": true on it in reviews.json; the flag survives later runs.
-// Reviews can also be added by hand (any id NOT starting with "places/", e.g. "manual-1"); if
-// Google later returns a review by the same author, Google's copy replaces the hand-added one.
+// 2. Places API (New) (fallback: max 5 "most relevant" reviews per call)
+//      GOOGLE_PLACES_API_KEY
+//    Reviews already on file are KEPT and merged by id, so the list grows over time. Reviews can
+//    be added by hand (any id not starting "places/", e.g. "manual-1"); when Google returns a
+//    review by the same author, Google's copy replaces the hand-added one.
+//
+// Both: GOOGLE_PLACE_ID (defaults to Antarctic Music Studios), MIN_RATING (default 3; lower
+// ratings and text-less ratings are not published). "hidden": true on a review in reviews.json
+// hides it on the site and survives later runs (matched by id, else by author name).
 // The file is only rewritten when something visible changed, so quiet hours make no commit.
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { accessToken, findLocation, listReviews, originalText, explain, STARS } from './gbp.mjs';
 
 const OUT = fileURLToPath(new URL('../../reviews.json', import.meta.url));
-const KEY = process.env.GOOGLE_PLACES_API_KEY;
-const PLACE_ID = process.env.GOOGLE_PLACE_ID || 'ChIJg-AyWRf1K4gR1kd4rYqOGpc';
-const MIN_RATING = Number(process.env.MIN_RATING || 3);
+const env = process.env;
+const PLACE_ID = env.GOOGLE_PLACE_ID || 'ChIJg-AyWRf1K4gR1kd4rYqOGpc';
+const MIN_RATING = Number(env.MIN_RATING || 3);
+const useGbp = Boolean(env.GBP_CLIENT_ID && env.GBP_CLIENT_SECRET && env.GBP_REFRESH_TOKEN);
 
-if (!KEY) {
-  console.error('GOOGLE_PLACES_API_KEY is not set (add it under Settings → Secrets and variables → Actions).');
+if (!useGbp && !env.GOOGLE_PLACES_API_KEY) {
+  console.error('No credentials: set GBP_CLIENT_ID + GBP_CLIENT_SECRET + GBP_REFRESH_TOKEN (Business Profile API)\n' +
+    'or GOOGLE_PLACES_API_KEY (Places API) under Settings → Secrets and variables → Actions.');
   process.exit(1);
 }
-
-const FIELDS = ['displayName', 'rating', 'userRatingCount', 'googleMapsUri', 'reviews'];
-const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(PLACE_ID)}`, {
-  headers: { 'X-Goog-Api-Key': KEY, 'X-Goog-FieldMask': FIELDS.join(',') },
-});
-const body = await res.text();
-if (!res.ok) {
-  console.error(`Places API error ${res.status}: ${body.slice(0, 2000)}`);
-  process.exit(1);
-}
-const place = JSON.parse(body);
 
 let existing = { reviews: [] };
 try { existing = JSON.parse(await readFile(OUT, 'utf8')); } catch { /* first run */ }
 
 const httpsOnly = u => (typeof u === 'string' && u.startsWith('https://') ? u : '');
-
-const byId = new Map((existing.reviews || []).map(r => [r.id, r]));
 const normName = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
-let added = 0;
-for (const g of place.reviews || []) {
-  const text = (g.originalText?.text ?? g.text?.text ?? '').trim();
-  const rating = Number(g.rating) || 0;
-  if (!g.name || rating < MIN_RATING || !text) continue;
-  let prev = byId.get(g.name);
-  if (!prev) {
-    // A hand-added review (id not starting "places/") by the same author is this same review —
-    // Google allows one review per account per place — so Google's copy replaces it.
-    const author = normName(g.authorAttribution?.displayName);
-    const manual = author && [...byId.values()].find(r => !String(r.id).startsWith('places/') && normName(r.author) === author);
-    if (manual) {
-      byId.delete(manual.id);
-      prev = manual;
-    } else {
-      added++;
-    }
-  }
-  byId.set(g.name, {
-    id: g.name,
-    author: g.authorAttribution?.displayName || 'Google user',
-    authorUrl: httpsOnly(g.authorAttribution?.uri),
-    authorPhoto: httpsOnly(g.authorAttribution?.photoUri),
-    rating,
-    text,
-    publishTime: g.publishTime || prev?.publishTime || '',
-    url: httpsOnly(g.googleMapsUri),
-    ...(prev?.hidden ? { hidden: true } : {}),
+const keep = r => r.id && r.rating >= MIN_RATING && r.text;
+
+// ---------------------------------------------------------------- sources → common shape
+async function fromBusinessProfile() {
+  const token = await accessToken({
+    clientId: env.GBP_CLIENT_ID, clientSecret: env.GBP_CLIENT_SECRET, refreshToken: env.GBP_REFRESH_TOKEN,
   });
+  let location = env.GBP_LOCATION;
+  if (!location) {
+    const found = await findLocation(token, PLACE_ID);
+    if (!found.location) {
+      throw new Error(`No managed business profile has place id ${PLACE_ID}. Profiles visible: ` +
+        (found.seen.map(s => `${s.title} (${s.name}, ${s.placeId})`).join('; ') || 'none'));
+    }
+    location = found.location;
+  }
+  const data = await listReviews(token, location);
+  return {
+    authoritative: true,
+    returned: data.reviews.length,
+    place: { rating: data.averageRating ?? null, count: data.totalReviewCount ?? null },
+    reviews: data.reviews.map(g => ({
+      id: `gbp/${g.reviewId}`,
+      author: g.reviewer?.displayName || 'Google user',
+      authorUrl: '', // not provided by this API; carried over from earlier entries below
+      authorPhoto: httpsOnly(g.reviewer?.profilePhotoUrl),
+      rating: STARS[g.starRating] || 0,
+      text: originalText(g.comment),
+      publishTime: g.createTime || '',
+      url: '',
+    })),
+  };
 }
 
-const reviews = [...byId.values()].sort((a, b) => (b.publishTime || '').localeCompare(a.publishTime || ''));
+async function fromPlaces() {
+  const FIELDS = ['displayName', 'rating', 'userRatingCount', 'googleMapsUri', 'reviews'];
+  const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(PLACE_ID)}`, {
+    headers: { 'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY, 'X-Goog-FieldMask': FIELDS.join(',') },
+  });
+  const body = await res.text();
+  if (!res.ok) throw new Error(`Places API error ${res.status}: ${body.slice(0, 2000)}`);
+  const place = JSON.parse(body);
+  return {
+    authoritative: false,
+    returned: place.reviews?.length || 0,
+    place: {
+      name: place.displayName?.text,
+      rating: place.rating ?? null,
+      count: place.userRatingCount ?? null,
+      url: httpsOnly(place.googleMapsUri),
+    },
+    reviews: (place.reviews || []).map(g => ({
+      id: g.name,
+      author: g.authorAttribution?.displayName || 'Google user',
+      authorUrl: httpsOnly(g.authorAttribution?.uri),
+      authorPhoto: httpsOnly(g.authorAttribution?.photoUri),
+      rating: Number(g.rating) || 0,
+      text: (g.originalText?.text ?? g.text?.text ?? '').trim(),
+      publishTime: g.publishTime || '',
+      url: httpsOnly(g.googleMapsUri),
+    })),
+  };
+}
+
+let src;
+try {
+  src = useGbp ? await fromBusinessProfile() : await fromPlaces();
+} catch (err) {
+  console.error(err.message);
+  const why = explain(err);
+  if (why) console.error('\n' + why);
+  process.exit(1);
+}
+
+// ---------------------------------------------------------------- merge
+const old = existing.reviews || [];
+const oldById = new Map(old.map(r => [r.id, r]));
+const oldByAuthor = new Map(old.map(r => [normName(r.author), r]));
+// Same review seen before? By id, else by author (Google allows one review per account per place).
+const previous = r => oldById.get(r.id) || oldByAuthor.get(normName(r.author));
+
+const finish = (r, prev) => ({
+  ...r,
+  authorUrl: r.authorUrl || prev?.authorUrl || '',
+  authorPhoto: r.authorPhoto || prev?.authorPhoto || '',
+  publishTime: r.publishTime || prev?.publishTime || '',
+  url: r.url || prev?.url || '',
+  ...(prev?.hidden ? { hidden: true } : {}),
+});
+
+let reviews;
+let added = 0;
+const incoming = src.reviews.filter(keep);
+if (src.authoritative) {
+  reviews = incoming.map(r => {
+    const prev = previous(r);
+    if (!prev) added++;
+    return finish(r, prev);
+  });
+  const kept = new Set(reviews.map(r => normName(r.author)));
+  const dropped = old.filter(r => !kept.has(normName(r.author)));
+  if (dropped.length) console.log(`Removed (no longer on Google): ${dropped.map(r => r.author).join(', ')}`);
+} else {
+  const byId = new Map(oldById);
+  for (const r of incoming) {
+    let prev = byId.get(r.id);
+    if (!prev) {
+      const author = normName(r.author);
+      const manual = [...byId.values()].find(x => !String(x.id).startsWith('places/') && normName(x.author) === author);
+      if (manual) { byId.delete(manual.id); prev = manual; } else added++;
+    }
+    byId.set(r.id, finish(r, prev));
+  }
+  reviews = [...byId.values()];
+}
+reviews.sort((a, b) => (b.publishTime || '').localeCompare(a.publishTime || ''));
+
+const ep = existing.place || {};
 const out = {
   place: {
-    name: place.displayName?.text || existing.place?.name || '',
-    rating: place.rating ?? existing.place?.rating ?? null,
-    count: place.userRatingCount ?? existing.place?.count ?? 0,
-    url: httpsOnly(place.googleMapsUri) || existing.place?.url || '',
+    name: src.place.name || ep.name || '',
+    rating: src.place.rating ?? ep.rating ?? null,
+    count: src.place.count ?? ep.count ?? 0,
+    url: src.place.url || ep.url || '',
     writeReviewUrl: `https://search.google.com/local/writereview?placeid=${PLACE_ID}`,
   },
   reviews,
 };
 
+const label = useGbp ? 'Business Profile API' : 'Places API';
 const next = JSON.stringify(out, null, 2) + '\n';
-const prevText = JSON.stringify(existing, null, 2) + '\n';
-if (next === prevText) {
-  console.log(`No changes (${reviews.length} reviews on file, Google returned ${place.reviews?.length || 0}).`);
+if (next === JSON.stringify(existing, null, 2) + '\n') {
+  console.log(`No changes (${label}: ${src.returned} returned, ${reviews.length} on file).`);
 } else {
   await writeFile(OUT, next);
-  console.log(`Updated reviews.json: ${added} new, ${reviews.length} total, rating ${out.place.rating} from ${out.place.count} reviews.`);
+  console.log(`Updated reviews.json from ${label}: ${added} new, ${reviews.length} total, rating ${out.place.rating} from ${out.place.count} reviews.`);
 }

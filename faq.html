@@ -199,6 +199,11 @@ Food is allowed at your discretion, provided it does not pose a risk to studio e
       const nav = document.getElementById('navbar');
       nav.classList.toggle('active');
     }
+    document.querySelectorAll('#navbar a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        document.getElementById('navbar').classList.remove('active');
+      });
+    });
   </script>
     <script src="gallery.js" defer></script>
 	<script src="tracks.js" defer></script>

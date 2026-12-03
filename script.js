@@ -543,16 +543,6 @@ updateInstrumentYears();
     s.setAttribute("aria-label", r + " out of 5 stars");
     return s;
   };
-  const relTime = (iso) => {
-    const t = Date.parse(iso);
-    if (!t || !window.Intl || !Intl.RelativeTimeFormat) return "";
-    const fmt = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-    const days = Math.round((t - Date.now()) / 86400000);
-    if (days > -30) return fmt.format(days, "day");
-    if (days > -365) return fmt.format(Math.round(days / 30.4), "month");
-    return fmt.format(Math.round(days / 365), "year");
-  };
-
   function card(r) {
     const c = el("article", "review-card");
 
@@ -571,8 +561,6 @@ updateInstrumentYears();
     const who = el("div", "review-who");
     const authorUrl = safeUrl(r.authorUrl);
     who.appendChild(authorUrl ? link(authorUrl, "review-name", r.author) : el("span", "review-name", r.author));
-    const when = relTime(r.publishTime);
-    if (when) who.appendChild(el("span", "review-date", when));
     head.appendChild(who);
     c.appendChild(head);
 

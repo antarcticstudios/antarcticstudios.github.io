@@ -544,9 +544,7 @@ updateInstrumentYears();
     s.setAttribute("aria-label", r + " out of 5 stars");
     return s;
   };
-  // The reviewer's name links to the review itself on Google Maps (r.url), or — for reviews
-  // without a stored link — to the profile's list of reviews.
-  function card(r, fallbackUrl) {
+  function card(r) {
     const c = el("article", "review-card");
 
     const head = el("div", "review-head");
@@ -562,8 +560,7 @@ updateInstrumentYears();
       head.appendChild(img);
     }
     const who = el("div", "review-who");
-    const href = safeUrl(r.url) || fallbackUrl;
-    who.appendChild(href ? link(href, "review-name", r.author) : el("span", "review-name", r.author));
+    who.appendChild(el("span", "review-name", r.author)); // plain text: Google gives no review link for new reviews
     head.appendChild(who);
     c.appendChild(head);
 
@@ -714,8 +711,7 @@ updateInstrumentYears();
     if (!reviews.length) return; // summary links still point visitors at Google
     const host = el("div", "reviews-host");
     mount.appendChild(host);
-    const fallbackUrl = safeUrl(place.reviewsUrl) || safeUrl(place.url);
-    carousel(host, reviews.map(r => card(r, fallbackUrl)));
+    carousel(host, reviews.map(card));
   }
 
   const load = () =>

@@ -168,7 +168,6 @@ const out = {
     count: src.place.count ?? ep.count ?? 0,
     url: src.place.url || ep.url || '',
     writeReviewUrl: `https://search.google.com/local/writereview?placeid=${PLACE_ID}`,
-    reviewsUrl: `https://search.google.com/local/reviews?placeid=${PLACE_ID}`,
   },
   reviews,
 };

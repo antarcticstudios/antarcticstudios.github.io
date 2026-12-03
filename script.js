@@ -510,25 +510,227 @@ updateInstrumentYears();
 //renderGallery();
 
 // ============================================================================
-//  REVIEWS WIDGET (loaded only when the visitor scrolls near it — it is heavy)
+//  GOOGLE REVIEWS (self-hosted; replaces the old Elfsight widget)
+//  reviews.json is refreshed hourly by .github/workflows/google-reviews.yml.
+//  It is fetched only when the visitor scrolls near #reviews, rendered into
+//  .review-card elements, then paginated into a carousel: up to
+//  data-per-page cards per page on desktop / data-per-page-mobile at ≤768px,
+//  auto-advancing every data-autoplay-seconds (0 = off).
+//  Review text comes from the public, so it is only ever set via textContent.
 // ============================================================================
-(function () {
+(function initGoogleReviews() {
   const section = document.getElementById("reviews");
-  if (!section) return;
+  const mount = section && section.querySelector(".google-reviews");
+  if (!mount) return;
 
-  const loadWidget = () => {
-    const s = document.createElement("script");
-    s.src = "https://apps.elfsight.com/p/platform.js";
-    s.defer = true;
-    document.head.appendChild(s);
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  };
+  const safeUrl = u => (typeof u === "string" && /^https:\/\//.test(u) ? u : "");
+  const link = (href, cls, text) => {
+    const a = el("a", cls, text);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  };
+  const stars = rating => {
+    const r = Math.round(Number(rating) || 0);
+    const s = el("span", "review-stars", "★".repeat(r) + "☆".repeat(Math.max(0, 5 - r)));
+    s.setAttribute("aria-label", r + " out of 5 stars");
+    return s;
+  };
+  const relTime = (iso) => {
+    const t = Date.parse(iso);
+    if (!t || !window.Intl || !Intl.RelativeTimeFormat) return "";
+    const fmt = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+    const days = Math.round((t - Date.now()) / 86400000);
+    if (days > -30) return fmt.format(days, "day");
+    if (days > -365) return fmt.format(Math.round(days / 30.4), "month");
+    return fmt.format(Math.round(days / 365), "year");
   };
 
-  if (!("IntersectionObserver" in window)) return loadWidget();
+  function card(r) {
+    const c = el("article", "review-card");
 
+    const head = el("div", "review-head");
+    const photo = safeUrl(r.authorPhoto);
+    if (photo) {
+      const img = el("img", "review-avatar");
+      img.src = photo;
+      img.alt = "";
+      img.width = img.height = 40;
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer"; // Google's avatar CDN refuses some referrers
+      img.onerror = () => img.remove();
+      head.appendChild(img);
+    }
+    const who = el("div", "review-who");
+    const authorUrl = safeUrl(r.authorUrl);
+    who.appendChild(authorUrl ? link(authorUrl, "review-name", r.author) : el("span", "review-name", r.author));
+    const when = relTime(r.publishTime);
+    if (when) who.appendChild(el("span", "review-date", when));
+    head.appendChild(who);
+    c.appendChild(head);
+
+    c.appendChild(stars(r.rating));
+
+    const text = el("p", "review-text", r.text);
+    c.appendChild(text);
+    const more = el("button", "review-more", "Read more");
+    more.type = "button";
+    more.hidden = true;
+    more.onclick = () => {
+      const open = c.classList.toggle("expanded");
+      more.textContent = open ? "Show less" : "Read more";
+    };
+    c.appendChild(more);
+    return c;
+  }
+
+  // Show "Read more" only on cards whose text is actually clamped.
+  function markOverflow(root) {
+    root.querySelectorAll(".review-card").forEach(c => {
+      const t = c.querySelector(".review-text");
+      const b = c.querySelector(".review-more");
+      if (t && b && !c.classList.contains("expanded")) b.hidden = t.scrollHeight <= t.clientHeight + 1;
+    });
+  }
+
+  function summary(place) {
+    const s = el("div", "reviews-summary");
+    if (place.rating) {
+      s.appendChild(el("span", "reviews-score", Number(place.rating).toFixed(1)));
+      s.appendChild(stars(place.rating));
+      if (place.count) s.appendChild(el("span", "reviews-count", place.count + " Google review" + (place.count === 1 ? "" : "s")));
+    }
+    if (safeUrl(place.writeReviewUrl)) {
+      const actions = el("div", "reviews-links");
+      actions.appendChild(link(place.writeReviewUrl, "reviews-cta", "Leave a review"));
+      s.appendChild(actions);
+    }
+    return s;
+  }
+
+  function carousel(host, cards) {
+    const perDesktop = Math.max(1, parseInt(mount.dataset.perPage, 10) || 3);
+    const perMobile = Math.max(1, parseInt(mount.dataset.perPageMobile, 10) || 1);
+    const rawSec = parseFloat(mount.dataset.autoplaySeconds);
+    const autoplayMs = (Number.isFinite(rawSec) ? rawSec : 12) * 1000;
+    const mql = window.matchMedia("(max-width: 768px)");
+    let stopTimer = null;
+
+    function render() {
+      if (stopTimer) { stopTimer(); stopTimer = null; }
+      host.replaceChildren();
+      const perPage = mql.matches ? perMobile : perDesktop;
+
+      // Balanced pages: as few pages as fit perPage, reviews spread evenly
+      // (e.g. 7 at 3/page → 3 + 2 + 2), each review shown exactly once.
+      const pages = [];
+      const pageCount = Math.ceil(cards.length / perPage);
+      const base = Math.floor(cards.length / pageCount);
+      const extra = cards.length % pageCount;
+      for (let p = 0, start = 0; p < pageCount; p++) {
+        const size = base + (p < extra ? 1 : 0);
+        pages.push(cards.slice(start, start + size));
+        start += size;
+      }
+
+      const grid = list => {
+        const g = el("div", "reviews-grid");
+        list.forEach(c => g.appendChild(c));
+        return g;
+      };
+
+      if (pages.length === 1) {
+        host.appendChild(grid(pages[0]));
+        markOverflow(host);
+        return;
+      }
+
+      const track = el("div", "rc-track");
+      pages.forEach(list => {
+        const slide = el("div", "rc-slide");
+        slide.appendChild(grid(list));
+        track.appendChild(slide);
+      });
+      const viewport = el("div", "rc-viewport");
+      viewport.appendChild(track);
+
+      const mkBtn = (cls, label, text) => {
+        const b = el("button", "vc-btn " + cls, text);
+        b.type = "button";
+        b.setAttribute("aria-label", label);
+        return b;
+      };
+      const prev = mkBtn("prev", "Previous reviews", "←");
+      const next = mkBtn("next", "Next reviews", "→");
+      const wrap = el("div", "reviews-carousel");
+      wrap.append(prev, viewport, next);
+      const dotsWrap = el("div", "vc-dots");
+      host.append(wrap, dotsWrap);
+
+      let index = 0;
+      let timer = null;
+      const dots = pages.map((_, i) => {
+        const d = el("button", "vc-dot");
+        d.type = "button";
+        d.setAttribute("aria-label", "Go to review set " + (i + 1));
+        d.onclick = () => { go(i); restart(); };
+        dotsWrap.appendChild(d);
+        return d;
+      });
+      function go(i) {
+        index = (i + pages.length) % pages.length;
+        track.style.transform = "translateX(" + (-index * 100) + "%)";
+        dots.forEach((d, j) => d.classList.toggle("active", j === index));
+      }
+      function restart() {
+        clearInterval(timer);
+        if (autoplayMs > 0) timer = setInterval(() => go(index + 1), autoplayMs);
+      }
+      prev.onclick = () => { go(index - 1); restart(); };
+      next.onclick = () => { go(index + 1); restart(); };
+      wrap.addEventListener("mouseenter", () => clearInterval(timer));
+      wrap.addEventListener("mouseleave", restart);
+      // Pause while a visitor is reading an expanded review.
+      wrap.addEventListener("click", e => { if (e.target.closest(".review-more")) clearInterval(timer); });
+
+      go(0);
+      restart();
+      markOverflow(host);
+      stopTimer = () => clearInterval(timer);
+    }
+
+    render();
+    mql.addEventListener ? mql.addEventListener("change", render) : mql.addListener(render);
+  }
+
+  function show(data) {
+    const place = (data && data.place) || {};
+    const reviews = ((data && data.reviews) || []).filter(r => r && !r.hidden && r.text);
+    mount.replaceChildren(summary(place));
+    if (!reviews.length) return; // summary links still point visitors at Google
+    const host = el("div", "reviews-host");
+    mount.appendChild(host);
+    carousel(host, reviews.map(card));
+  }
+
+  const load = () =>
+    fetch("reviews.json", { cache: "no-cache" })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(show)
+      .catch(err => console.warn("Reviews unavailable:", err));
+
+  if (!("IntersectionObserver" in window)) return load();
   const observer = new IntersectionObserver(entries => {
     if (!entries.some(e => e.isIntersecting)) return;
     observer.disconnect();
-    loadWidget();
+    load();
   }, { rootMargin: "800px" });
   observer.observe(section);
 })();

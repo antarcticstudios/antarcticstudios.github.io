@@ -25,6 +25,7 @@
   --row-line: #e0e0e0;          /* mobile playlist dividers */
   --danger: #ff6666;            /* disclaimer text */
   --danger-strong: #b22222;     /* disclaimer text (mobile) */
+  --star: #fbbc04;              /* review star ratings */
 }
 
 body {
@@ -864,4 +865,138 @@ audio {
 .ft-contact-widget a {
   display: inline-block;
   padding: 14px;
+}
+
+/* ============================================================
+   Google reviews — rendered by script.js from reviews.json
+   ============================================================ */
+.reviews-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 auto 2rem;
+}
+.reviews-score { font-size: 2rem; font-weight: 700; }
+.reviews-summary .review-stars { font-size: 1.4rem; }
+.reviews-count { color: var(--text-muted); }
+.reviews-links { display: flex; gap: 1rem; flex-basis: 100%; justify-content: center; margin-top: 0.5rem; }
+/* Same look as the contact form's SEND IT! button (.site-btn); a.…:link beats the global a:link rules */
+a.reviews-cta:link,
+a.reviews-cta:visited {
+  display: inline-block;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent-contrast);
+  background: var(--accent);
+  padding: 9px 18px;
+  border-radius: 5px;
+  text-decoration: none;
+}
+a.reviews-cta:hover,
+a.reviews-cta:focus-visible {
+  color: var(--accent-contrast);
+  background: var(--accent);
+  text-decoration: none;
+  filter: brightness(0.9);
+}
+
+.reviews-grid {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  gap: 1.25rem;
+  margin: 0 auto;
+}
+.review-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 1.25rem;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-align: left;
+}
+.review-head { display: flex; align-items: center; gap: 0.75rem; }
+.review-avatar { width: 40px; height: 40px; border-radius: 50%; flex: none; }
+.review-who { display: flex; flex-direction: column; min-width: 0; }
+.review-name { font-weight: 700; overflow-wrap: anywhere; }
+.review-date { font-size: 0.85rem; color: var(--text-subtle); }
+.review-stars { color: var(--star); letter-spacing: 2px; }
+.review-text {
+  margin: 0;
+  line-height: 1.5;
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+  overflow: hidden;
+}
+.review-card.expanded .review-text { -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; }
+.review-more {
+  align-self: flex-start;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+}
+.review-more[hidden] { display: none; }
+
+.reviews-carousel {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  margin: 0 auto;
+}
+.rc-viewport { flex: 1; min-width: 0; overflow: hidden; }
+.rc-track { display: flex; align-items: flex-start; transition: transform 0.4s ease; }
+.rc-slide { min-width: 100%; }
+
+.vc-btn {
+  flex: 0 0 auto;
+  background: var(--button-bg);
+  color: var(--text);
+  border: 1px solid var(--button-border);
+  padding: 10px 14px;
+  font-size: 1.2rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.vc-btn:hover { background: var(--button-border); }
+.vc-dots { display: flex; justify-content: center; margin-top: 1rem; }
+/* 24px tap target; the visible 11px dot is the ::before */
+.vc-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.vc-dot::before {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+}
+.vc-dot.active::before { background: var(--accent); border-color: var(--accent); }
+
+@media (max-width: 768px) {
+  .vc-btn { padding: 8px 10px; font-size: 1rem; }
+  .reviews-carousel { gap: 0.5rem; }
+  .review-card { max-width: 100%; }
 }

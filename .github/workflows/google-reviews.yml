@@ -1,0 +1,49 @@
+name: Update Google reviews
+
+# Hourly: pull the latest Google reviews into reviews.json and push only if something changed.
+# Needs the repo secret GOOGLE_PLACES_API_KEY. "Run workflow" on the Actions tab runs it on demand.
+on:
+  schedule:
+    - cron: "23 * * * *" # minute 23 of every hour (off the :00 rush, when GitHub delays scheduled runs)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: google-reviews
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Fetch reviews
+        run: node .github/scripts/fetch-google-reviews.mjs
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+          GOOGLE_PLACE_ID: ${{ vars.GOOGLE_PLACE_ID }}
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet -- reviews.json; then
+            echo "reviews.json unchanged — nothing to publish."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reviews.json
+          git commit -m "Update Google reviews"
+          # If someone published while this ran, replay on top (this job only touches reviews.json).
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1

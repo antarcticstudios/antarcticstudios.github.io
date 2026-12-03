@@ -2,7 +2,7 @@
 
 Hello! Thanks for stopping by. I hope you find this repo to be useful for your own portfolio page. Please do use whatever you want from this (except for my credits - that would be really weird to say you played keyboard on songs that I played on... lol.) 
 
-This page is served live via github pages at [https://antarcticstudios.ca](https://antarcticstudios.ca) and features a very slick portfolio player, some nice pictures of the space, Google reviews (via Elfsight), contact form (Via formspring), a full gearlist, and of course a bio. 
+This page is served live via github pages at [https://antarcticstudios.ca](https://antarcticstudios.ca) and features a very slick portfolio player, some nice pictures of the space, Google reviews (fetched hourly by a GitHub Action into `reviews.json`), contact form (Via formspring), a full gearlist, and of course a bio. 
 
 ## Some screenshots 
 

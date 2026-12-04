@@ -53,7 +53,8 @@
     "showDate": false,
     "showLinks": false,
     "minRating": 3,
-    "hidden": []
+    "hidden": [],
+    "deleted": []
   },
   "equipment": {
     "columns": [

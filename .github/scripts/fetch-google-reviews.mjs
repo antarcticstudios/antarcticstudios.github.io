@@ -8,10 +8,11 @@
 // 1. Google Business Profile API (preferred: returns EVERY review, newest first)
 //      GBP_CLIENT_ID, GBP_CLIENT_SECRET, GBP_REFRESH_TOKEN   (get the token once with gbp-auth.mjs)
 //      GBP_LOCATION   optional "accounts/…/locations/…"; found automatically from the place id
-//    This list is complete, so reviews.json is REPLACED by it (a review deleted on Google
-//    disappears here too) — except hand-added reviews with an id starting "manual/" (e.g.
-//    "manual/bobby"), which are kept and added to the rating/count until Google returns a review
-//    by the same author.
+//    This list is complete, so reviews.json is rebuilt from it. Reviews Google no longer returns
+//    are NOT dropped: they're kept, flagged "goneFromGoogle": "<date>", and shown in the website
+//    editor, where the owner can delete them for good (content.json → reviewsDisplay.deleted).
+//    Hand-added reviews (id starting "manual/", e.g. "manual/bobby") are kept the same way. Both
+//    are added to the rating/count, and give way if Google returns a review by the same author.
 //
 // 2. Places API (New) (fallback: max 5 "most relevant" reviews per call)
 //      GOOGLE_PLACES_API_KEY
@@ -138,23 +139,41 @@ const finish = (r, prev) => ({
 
 let reviews;
 let added = 0;
-let manualKept = [];
+let extras = []; // entries kept on top of Google's authoritative list (counted into the totals)
 const isManual = r => String(r.id).startsWith('manual/');
+// Deletions the owner confirmed in the website editor (content.json → reviewsDisplay.deleted).
+// They only ever remove hand-added reviews or ones Google no longer returns.
+let deleted = new Set();
+try {
+  const content = JSON.parse(await readFile(fileURLToPath(new URL('../../_src/content.json', import.meta.url)), 'utf8'));
+  deleted = new Set(content.reviewsDisplay?.deleted || []);
+} catch { /* no content.json: nothing deleted */ }
+const purged = [];
+const notDeleted = r => {
+  if (!deleted.has(r.id) || !(isManual(r) || r.goneFromGoogle)) return true;
+  purged.push(r.author);
+  return false;
+};
 const incoming = src.reviews.filter(keep);
 if (src.authoritative) {
   reviews = incoming.map(r => {
     const prev = previous(r);
     if (!prev) added++;
-    return finish(r, prev);
+    return finish(r, prev); // finish() drops any old goneFromGoogle flag: it's back on Google
   });
-  const kept = new Set(reviews.map(r => normName(r.author)));
-  // Hand-added reviews ("manual/…" ids) stay until Google returns one by the same author, whose
-  // copy then takes over (matched above by author name).
-  manualKept = old.filter(r => isManual(r) && !kept.has(normName(r.author)));
-  reviews.push(...manualKept);
-  manualKept.forEach(r => kept.add(normName(r.author)));
-  const dropped = old.filter(r => !kept.has(normName(r.author)));
-  if (dropped.length) console.log(`Removed (no longer on Google): ${dropped.map(r => r.author).join(', ')}`);
+  const onGoogle = new Set(reviews.map(r => normName(r.author)));
+  // Not on Google any more: hand-added ("manual/…") reviews and reviews deleted on Google stay on
+  // the site (the latter flagged goneFromGoogle with the date first noticed) until the owner deletes
+  // them in the editor, or Google returns a review by the same author, whose copy then takes over.
+  const today = new Date().toISOString().slice(0, 10);
+  const gone = [];
+  extras = old.filter(r => !onGoogle.has(normName(r.author))).map(r => {
+    if (isManual(r) || r.goneFromGoogle) return r;
+    gone.push(r.author);
+    return { ...r, goneFromGoogle: today };
+  }).filter(notDeleted);
+  if (gone.length) console.log(`No longer on Google (kept, flagged for review in the editor): ${gone.join(', ')}`);
+  reviews.push(...extras);
 } else {
   const byId = new Map(oldById);
   for (const r of incoming) {
@@ -166,19 +185,20 @@ if (src.authoritative) {
     }
     byId.set(r.id, finish(r, prev));
   }
-  reviews = [...byId.values()];
+  reviews = [...byId.values()].filter(notDeleted);
 }
+if (purged.length) console.log(`Deleted in the editor: ${purged.join(', ')}`);
 reviews.sort((a, b) => (b.publishTime || '').localeCompare(a.publishTime || ''));
 
 const ep = existing.place || {};
-// Google's totals don't know about kept manual reviews: fold them in so the summary matches the cards.
-if (manualKept.length && src.place.count != null) {
+// Google's totals don't know about the extras kept above: fold them in so the summary matches the cards.
+if (extras.length && src.place.count != null) {
   const n = src.place.count;
   if (src.place.rating != null) {
-    const sum = src.place.rating * n + manualKept.reduce((t, r) => t + (Number(r.rating) || 0), 0);
-    src.place.rating = Math.round((sum / (n + manualKept.length)) * 10) / 10;
+    const sum = src.place.rating * n + extras.reduce((t, r) => t + (Number(r.rating) || 0), 0);
+    src.place.rating = Math.round((sum / (n + extras.length)) * 10) / 10;
   }
-  src.place.count = n + manualKept.length;
+  src.place.count = n + extras.length;
 }
 const out = {
   place: {

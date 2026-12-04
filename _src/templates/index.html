@@ -152,7 +152,7 @@
 
   <section id="reviews">
 	<h3>{{home.reviewsBlurb}}</h3>
-	<div class="google-reviews" data-columns="{{reviewsDisplay.columns}}" data-rows="{{reviewsDisplay.rows}}" data-columns-mobile="{{reviewsDisplay.columnsMobile}}" data-rows-mobile="{{reviewsDisplay.rowsMobile}}" data-autoplay-seconds="{{reviewsDisplay.autoplaySeconds}}" data-max-lines="{{reviewsDisplay.maxLines}}" data-max-lines-mobile="{{reviewsDisplay.maxLinesMobile}}" data-show-photos="{{reviewsDisplay.showPhotos}}" data-show-date="{{reviewsDisplay.showDate}}" data-show-links="{{reviewsDisplay.showLinks}}" data-min-rating="{{reviewsDisplay.minRating}}" data-hidden="{{#each reviewsDisplay.hidden}}{{.}} {{/each}}"></div>
+	<div class="google-reviews" data-columns="{{reviewsDisplay.columns}}" data-rows="{{reviewsDisplay.rows}}" data-columns-mobile="{{reviewsDisplay.columnsMobile}}" data-rows-mobile="{{reviewsDisplay.rowsMobile}}" data-autoplay-seconds="{{reviewsDisplay.autoplaySeconds}}" data-max-lines="{{reviewsDisplay.maxLines}}" data-max-lines-mobile="{{reviewsDisplay.maxLinesMobile}}" data-show-photos="{{reviewsDisplay.showPhotos}}" data-show-date="{{reviewsDisplay.showDate}}" data-show-links="{{reviewsDisplay.showLinks}}" data-min-rating="{{reviewsDisplay.minRating}}" data-hidden="{{#each reviewsDisplay.hidden}}{{.}} {{/each}}{{#each reviewsDisplay.deleted}}{{.}} {{/each}}"></div>
   </section>
 
   <section id="studio-gallery">

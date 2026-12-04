@@ -9,7 +9,9 @@
 //      GBP_CLIENT_ID, GBP_CLIENT_SECRET, GBP_REFRESH_TOKEN   (get the token once with gbp-auth.mjs)
 //      GBP_LOCATION   optional "accounts/…/locations/…"; found automatically from the place id
 //    This list is complete, so reviews.json is REPLACED by it (a review deleted on Google
-//    disappears here too).
+//    disappears here too) — except hand-added reviews with an id starting "manual/" (e.g.
+//    "manual/bobby"), which are kept and added to the rating/count until Google returns a review
+//    by the same author.
 //
 // 2. Places API (New) (fallback: max 5 "most relevant" reviews per call)
 //      GOOGLE_PLACES_API_KEY
@@ -136,6 +138,8 @@ const finish = (r, prev) => ({
 
 let reviews;
 let added = 0;
+let manualKept = [];
+const isManual = r => String(r.id).startsWith('manual/');
 const incoming = src.reviews.filter(keep);
 if (src.authoritative) {
   reviews = incoming.map(r => {
@@ -144,6 +148,11 @@ if (src.authoritative) {
     return finish(r, prev);
   });
   const kept = new Set(reviews.map(r => normName(r.author)));
+  // Hand-added reviews ("manual/…" ids) stay until Google returns one by the same author, whose
+  // copy then takes over (matched above by author name).
+  manualKept = old.filter(r => isManual(r) && !kept.has(normName(r.author)));
+  reviews.push(...manualKept);
+  manualKept.forEach(r => kept.add(normName(r.author)));
   const dropped = old.filter(r => !kept.has(normName(r.author)));
   if (dropped.length) console.log(`Removed (no longer on Google): ${dropped.map(r => r.author).join(', ')}`);
 } else {
@@ -162,6 +171,15 @@ if (src.authoritative) {
 reviews.sort((a, b) => (b.publishTime || '').localeCompare(a.publishTime || ''));
 
 const ep = existing.place || {};
+// Google's totals don't know about kept manual reviews: fold them in so the summary matches the cards.
+if (manualKept.length && src.place.count != null) {
+  const n = src.place.count;
+  if (src.place.rating != null) {
+    const sum = src.place.rating * n + manualKept.reduce((t, r) => t + (Number(r.rating) || 0), 0);
+    src.place.rating = Math.round((sum / (n + manualKept.length)) * 10) / 10;
+  }
+  src.place.count = n + manualKept.length;
+}
 const out = {
   place: {
     name: src.place.name || ep.name || '',

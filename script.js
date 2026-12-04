@@ -519,7 +519,8 @@ updateInstrumentYears();
 //  cards on desktop, data-columns-mobile × data-rows-mobile at ≤768px; text is
 //  clamped to data-max-lines / data-max-lines-mobile (0 = never); data-show-photos/-date/-links toggle
 //  those parts of each card; data-min-rating hides reviews below that many stars
-//  and data-hidden (space-separated review ids) hides individual reviews;
+//  and data-hidden (space-separated review ids) hides individual reviews; data-links
+//  ("id url" pairs from the editor) sets a review's Google link, overriding reviews.json;
 //  auto-advancing every data-autoplay-seconds (0 = off).
 //  Review text comes from the public, so it is only ever set via textContent.
 // ============================================================================
@@ -575,8 +576,13 @@ updateInstrumentYears();
     s.setAttribute("aria-label", r + " out of 5 stars");
     return s;
   };
+  // Links the owner pasted in the editor (data-links: "id url id url …"); they win over reviews.json.
+  const ownerLinks = new Map();
+  const linkParts = (mount.dataset.links || "").split(/\s+/).filter(Boolean);
+  for (let i = 0; i + 1 < linkParts.length; i += 2) if (safeUrl(linkParts[i + 1])) ownerLinks.set(linkParts[i], linkParts[i + 1]);
+
   // With links on, the name opens the review on Google Maps when its exact link is known
-  // (r.url), otherwise the profile's list of reviews (fallbackUrl).
+  // (owner's link, else r.url), otherwise the profile's list of reviews (fallbackUrl).
   function card(r, fallbackUrl) {
     const c = el("article", "review-card");
 
@@ -593,7 +599,7 @@ updateInstrumentYears();
       head.appendChild(img);
     }
     const who = el("div", "review-who");
-    const href = opts.links && (safeUrl(r.url) || fallbackUrl);
+    const href = opts.links && (ownerLinks.get(r.id) || safeUrl(r.url) || fallbackUrl);
     who.appendChild(href ? link(href, "review-name", r.author) : el("span", "review-name", r.author));
     const when = opts.date && relTime(r.publishTime);
     if (when) who.appendChild(el("span", "review-date", when));

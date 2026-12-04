@@ -51,10 +51,16 @@
     "maxLinesMobile": 4,
     "showPhotos": true,
     "showDate": false,
-    "showLinks": false,
+    "showLinks": true,
     "minRating": 3,
     "hidden": [],
-    "deleted": []
+    "deleted": [],
+    "links": [
+      {
+        "id": "gbp/AbFvOqnWppxN8bFr6Buq1mZGCIKAQYCyX631V9fGSD4WAYI7e4KGQ-QMRavEiGMUZbNLTkrX565s",
+        "url": "https://maps.app.goo.gl/nUK6w3WEcH3V2xFq9"
+      }
+    ]
   },
   "equipment": {
     "columns": [

@@ -2,7 +2,7 @@
   "place": {
     "name": "Antarctic Studios",
     "rating": 5,
-    "count": 19,
+    "count": 20,
     "url": "https://maps.google.com/?cid=10888171775388567510&g_mp=CiVnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLkdldFBsYWNlEAIYBCAA",
     "writeReviewUrl": "https://search.google.com/local/writereview?placeid=ChIJg-AyWRf1K4gR1kd4rYqOGpc",
     "reviewsUrl": "https://search.google.com/local/reviews?placeid=ChIJg-AyWRf1K4gR1kd4rYqOGpc"
@@ -37,6 +37,16 @@
       "text": "This place has everything and the technician does great work! Affordable rates and excellent to work with! Outstanding, no notes.",
       "publishTime": "2025-12-08T15:59:31.125821Z",
       "url": "https://www.google.com/maps/reviews/data=!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT25oUk1uTk1aV05KUzBSd2MwOHpWazAyWm1GTmFHYxAB!2m1!1s0x882bf5175932e083:0x971a8e8aad7847d6"
+    },
+    {
+      "id": "manual/12345",
+      "author": "Bobby Linder",
+      "authorUrl": "",
+      "authorPhoto": "https://phosphor.utils.elfsightcdn.com/?url=https%3A%2F%2Flh3.googleusercontent.com%2Fa-%2FALV-UjXNVbS0gkx2PU-gcI2YJDVwvuOdGIXPMHYFVDAQB-5Bn3qgIRE%3Ds120-c-rp-mo-br100",
+      "rating": 5,
+      "text": "I recently had an opportunity to do some work for and with Alex. It wasn't the typical type of work associated with music other than the fact that he had asked us to construct some walls to separate space and provide soundproofing. Alex was very good to work with, professional, and his communication skills or top shelf. Though this doesn't have anything to do with music production, it has been my experience that Alex would conduct his affairs in the same manner relating to his sound production. All the best in your new space Alex! Cheers",
+      "publishTime": "2025-10-08T15:59:31.125821Z",
+      "url": "https://www.google.com/maps/reviews/@43.3475224,-80.327706,17z/data=!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT25CVU1HOVhSR2xXVVZGcE5sSTNaRFpWWTBaQ2JrRRAB!2m1!1s0x0:0x971a8e8aad7847d6?entry=ttu&g_ep=EgoyMDI2MTIwMS4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "id": "gbp/AbFvOqmVnygIIgrZCiq4WhcEPsOfK76SuZ_mar5Jqnr79IRfS_ego1KX-n7U6mJlTqzkrs-wHN-F9A",

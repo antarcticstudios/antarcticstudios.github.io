@@ -28,7 +28,7 @@
 
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { accessToken, findLocation, listReviews, originalText, explain, STARS } from './gbp.mjs';
+import { accessToken, findLocation, listReviews, originalText, explain, STARS, fetchRetry } from './gbp.mjs';
 
 const OUT = fileURLToPath(new URL('../../reviews.json', import.meta.url));
 const env = process.env;
@@ -83,7 +83,7 @@ async function fromBusinessProfile() {
 
 async function fromPlaces() {
   const FIELDS = ['displayName', 'rating', 'userRatingCount', 'googleMapsUri', 'reviews'];
-  const res = await fetch(`https://places.googleapis.com/v1/places/${encodeURIComponent(PLACE_ID)}`, {
+  const res = await fetchRetry(`https://places.googleapis.com/v1/places/${encodeURIComponent(PLACE_ID)}`, {
     headers: { 'X-Goog-Api-Key': env.GOOGLE_PLACES_API_KEY, 'X-Goog-FieldMask': FIELDS.join(',') },
   });
   const body = await res.text();

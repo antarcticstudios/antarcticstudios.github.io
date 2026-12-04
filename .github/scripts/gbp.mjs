@@ -10,8 +10,35 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 
 export const STARS = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
 
+// fetch() that rides out Google's occasional hiccups: retries 500/502/503/504, network errors and
+// hung requests (30s each) with backoff 2s, 5s, 10s, 20s (~40s worst case; the job allows 5 min).
+// Anything else (400/401/403/404, and 429 — for Business Profile that means "not approved", which
+// waiting won't fix) is returned straight away for the caller to report.
+const RETRY_STATUS = new Set([500, 502, 503, 504]);
+const RETRY_DELAYS = [2000, 5000, 10000, 20000];
+export async function fetchRetry(url, opts = {}) {
+  const host = new URL(url).host;
+  for (let attempt = 0; ; attempt++) {
+    let res, problem;
+    try {
+      res = await fetch(url, { ...opts, signal: AbortSignal.timeout(30000) });
+      if (!RETRY_STATUS.has(res.status)) return res;
+      problem = `HTTP ${res.status}`;
+    } catch (e) {
+      problem = e.name === 'TimeoutError' ? 'timed out after 30s' : `network error: ${e.cause?.code || e.message}`;
+    }
+    if (attempt >= RETRY_DELAYS.length) {
+      if (res) return res; // let the caller turn the final 5xx into its usual error message
+      throw new Error(`${host} unreachable after ${attempt + 1} tries (${problem})`);
+    }
+    const wait = RETRY_DELAYS[attempt];
+    console.warn(`${host}: ${problem} — retrying in ${wait / 1000}s (attempt ${attempt + 2} of ${RETRY_DELAYS.length + 1})`);
+    await new Promise(r => setTimeout(r, wait));
+  }
+}
+
 export async function tokenRequest(params) {
-  const res = await fetch(TOKEN_URL, {
+  const res = await fetchRetry(TOKEN_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams(params),
@@ -37,7 +64,7 @@ export async function accessToken({ clientId, clientSecret, refreshToken }) {
 }
 
 async function api(url, token) {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+  const res = await fetchRetry(url, { headers: { Authorization: `Bearer ${token}` } });
   const text = await res.text();
   if (!res.ok) {
     const u = new URL(url);

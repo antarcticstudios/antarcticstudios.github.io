@@ -298,7 +298,8 @@ main, #app {
     .menu-toggle { display: none; cursor: pointer; }
     .menu-toggle i { font-size: 1.5rem; }
 
-    @media (max-width: 768px) {
+    /* nav needs ~920px (logo + 8 links); collapse to hamburger below that */
+    @media (max-width: 960px) {
       nav {
         display: none;
         flex-direction: column;
@@ -349,10 +350,6 @@ main, #app {
   .intro .content {
     margin-top: 100px;
   }
-}
-.menu-toggle { display: none; cursor: pointer; }
-@media (max-width: 768px) {
-  .menu-toggle { display: block; }
 }
 .intro img {
   max-width: 400px;

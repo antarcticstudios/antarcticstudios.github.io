@@ -93,6 +93,8 @@ async function allowed(url) {
 }
 
 /** Read a page once per run: { html, url } or { gone, why } or { problem, why }. */
+// Bot-check pages some sites serve with a normal 200 status instead of the real page.
+const BOT_CHECK = /pardon our interruption|made us think you were a bot|verify (that )?you are (a )?human|checking your browser|just a moment\.\.\.|enable javascript and cookies to continue|access denied/i;
 const pages = new Map();
 function page(url) {
   if (!pages.has(url)) pages.set(url, (async () => {
@@ -101,7 +103,9 @@ function page(url) {
     if (r.error) return { problem: true, why: r.error };
     if (r.status === 404 || r.status === 410) return { gone: true, why: `the page is gone (HTTP ${r.status})` };
     if (r.status >= 400) return { problem: true, why: `HTTP ${r.status}` + (r.status === 403 ? ' (the site blocks automated tools)' : '') };
-    if (toLines(mainPart(r.body)).join(' ').length < 300) return { problem: true, why: 'the page only loads in a browser' };
+    const text = toLines(mainPart(r.body)).join(' ');
+    if (BOT_CHECK.test(text.slice(0, 2000))) return { problem: true, why: 'the site showed a "are you a bot?" check instead of the page' };
+    if (text.length < 300) return { problem: true, why: 'the page only loads in a browser' };
     return { html: r.body, url: r.url };
   })());
   return pages.get(url);
@@ -144,6 +148,12 @@ async function main() {
     }
     const now = [...facts(r.html), ...docs(r.html, r.url)];
     const before = snap.pages[g.id];
+    if (!now.length && before && before.lines.length) { // more likely a broken page than a program with no dates or money
+      unconfirmed.push({ id: g.id, name: g.name, funder: g.funder, url: g.url, why: 'the page came back without any dates or amounts' });
+      newPages[g.id] = before;
+      log(`  ? ${g.name}: page came back empty`);
+      return;
+    }
     newPages[g.id] = { url: g.url, lines: now, checked: TODAY };
     checkedIds.push(g.id);
     if (!before || before.url !== g.url) return; // first look at this page: just remember it
@@ -162,10 +172,10 @@ async function main() {
     if (!lists.length) return;
     const before = snap.lists[f.funder];
     const found = new Map();
-    let anyRead = false;
+    let anyRead = false, allRead = true;
     for (const url of lists) {
       const r = await page(url);
-      if (!r.html) { failed.push(`${f.funder}, list of programs: ${r.why} (${url})`); continue; }
+      if (!r.html) { failed.push(`${f.funder}, list of programs: ${r.why} (${url})`); allRead = false; continue; }
       anyRead = true;
       const got = url === f.sitemap
         ? [...r.html.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map(m => ({ url: decode(m[1]).replace(/\/$/, ''), text: '' }))
@@ -175,8 +185,10 @@ async function main() {
     }
     if (!anyRead) { if (before) newLists[f.funder] = before; return; }
     const seen = new Set([...(before ? before.links : []), ...found.keys()]);
-    newLists[f.funder] = { links: [...seen].sort(), checked: TODAY };
-    if (!before) return; // first look: just remember what's there
+    // Links only count as new against a list that was read in full; until then, just remember.
+    const complete = allRead || !!(before && before.complete);
+    newLists[f.funder] = { links: [...seen].sort(), checked: TODAY, complete };
+    if (!before || !before.complete) return;
     for (const l of found.values()) {
       if (before.links.includes(l.url) || listedUrls.has(plainUrl(l.url))) continue;
       const key = 'add:' + slug(plainUrl(l.url));

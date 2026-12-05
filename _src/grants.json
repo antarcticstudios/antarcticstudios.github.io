@@ -492,6 +492,34 @@
       "lastChecked": "2026-12-04"
     },
     {
+      "id": "cambridge-community-connections-grant",
+      "name": "Cambridge Community Connections Grant",
+      "funder": "City of Cambridge",
+      "region": "Ontario",
+      "local": "Cambridge",
+      "category": "Touring & Live",
+      "forWho": "Cambridge residents (on your own or as a small group) putting on an event or activity in Cambridge that is free and open to the public, like a free community concert.",
+      "amount": "Up to $2,500",
+      "deadline": "The 2026 round closed April 30, 2026. Dates for 2027 are not posted yet. Check the page.",
+      "howToApply": "Fill in the City work plan and budget templates and apply online. Facility rentals, gear rentals, sound, promotion and performer or facilitator fees can count. Events on City property also need a special event application. You report back within 60 days.",
+      "url": "https://www.cambridge.ca/recreation-culture-sport/funding-grants/#connections",
+      "lastChecked": "2026-12-04"
+    },
+    {
+      "id": "cambridge-cultural-awards-bursaries",
+      "name": "Cultural Awards Committee Bursaries (Bernice Adams Memorial Fund)",
+      "funder": "City of Cambridge",
+      "region": "Ontario",
+      "local": "Cambridge",
+      "category": "Professional Development",
+      "forWho": "Cambridge individuals or groups working in music, performing arts, visual arts or literary arts who want to develop further in their art.",
+      "amount": "Varies. The City does not publish an amount.",
+      "deadline": "March 1 and October 1 each year. The next one is March 1, 2027.",
+      "howToApply": "Email the Recreation Coordinator at artcentre@cambridge.ca to ask for the bursary application, then send it back before the deadline. Getting this rules you out of the Community Connections Grant in the same year.",
+      "url": "https://www.cambridge.ca/recreation-culture-sport/funding-grants/#culturalawards",
+      "lastChecked": "2026-12-04"
+    },
+    {
       "id": "hamilton-cef-arts-creation-presentation",
       "name": "City Enrichment Fund, Arts: Creation & Presentation",
       "funder": "City of Hamilton",

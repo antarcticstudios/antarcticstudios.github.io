@@ -194,6 +194,24 @@
       ]
     },
     {
+      "funder": "Guelph Arts Council",
+      "region": "Ontario",
+      "local": "Guelph",
+      "pages": [
+        "https://guelpharts.ca/gac-awards-funds/"
+      ],
+      "match": "award|fund|grant|bursar"
+    },
+    {
+      "funder": "City of Cambridge",
+      "region": "Ontario",
+      "local": "Cambridge",
+      "pages": [
+        "https://www.cambridge.ca/recreation-culture-sport/funding-grants/"
+      ],
+      "match": "grant|fund|bursar|award"
+    },
+    {
       "funder": "Conseil des arts et des lettres du Québec",
       "region": "Quebec",
       "local": "",

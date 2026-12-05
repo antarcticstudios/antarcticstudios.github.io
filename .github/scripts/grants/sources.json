@@ -1,0 +1,326 @@
+{
+  "_readme": "Funders the monthly grants check reads (scrape.mjs). 'pages' are the funder's lists of programs (and 'sitemap' a sitemap.xml to read instead); every link on them whose path matches the 'match' regex (and not 'exclude') is a program, and one that wasn't there last month is suggested as new. The programs already on the grants list are checked through their own links. To follow a new funder, add an entry. 'aliases' are other names the funder appears under on the list. 'searches' are only used by the occasional Claude deep check (editor/tools/update-grants.mjs).",
+  "funders": [
+    {
+      "funder": "Canada Council for the Arts",
+      "region": "National",
+      "local": "",
+      "pages": [
+        "https://canadacouncil.ca/funding/grants"
+      ]
+    },
+    {
+      "funder": "FACTOR",
+      "region": "National",
+      "local": "",
+      "pages": [
+        "https://www.factor.ca/programs/artist-programs/"
+      ],
+      "match": "^/programs/artist-programs/[^/]+/?$"
+    },
+    {
+      "funder": "Musicaction",
+      "region": "National",
+      "local": "",
+      "pages": [
+        "https://musicaction.ca/programmes/"
+      ],
+      "match": "^/programmes/[^/]+(/[^/]+)?/?$",
+      "exclude": "/page/"
+    },
+    {
+      "funder": "SOCAN Foundation",
+      "region": "National",
+      "local": "",
+      "pages": [
+        "https://www.socanfoundation.ca/deadlines/"
+      ],
+      "match": "^/(grants|programs|awards)/"
+    },
+    {
+      "funder": "BC Arts Council",
+      "region": "British Columbia",
+      "local": "",
+      "pages": [
+        "https://www.bcartscouncil.ca/program/"
+      ],
+      "match": "^/program/[^/?]+"
+    },
+    {
+      "funder": "Creative BC",
+      "region": "British Columbia",
+      "local": "",
+      "pages": [
+        "https://creativebc.com/funding-programs/music-sound-recording-programs"
+      ],
+      "match": "^/funding-program/music-sound-recording/"
+    },
+    {
+      "funder": "First Peoples' Cultural Council",
+      "region": "British Columbia",
+      "local": "",
+      "pages": [
+        "https://fpcc.ca/grant_category/arts/"
+      ],
+      "match": "^/program/"
+    },
+    {
+      "funder": "Alberta Foundation for the Arts",
+      "region": "Alberta",
+      "local": "",
+      "pages": [
+        "https://affta.ab.ca/funding/find-funding"
+      ],
+      "match": "^/funding/find-funding/[a-z0-9-]+/?$"
+    },
+    {
+      "funder": "Calgary Arts Development",
+      "region": "Alberta",
+      "local": "Calgary",
+      "pages": [
+        "https://calgaryartsdevelopment.com/grant-investment-programs/all-opportunities-at-a-glance/"
+      ],
+      "match": "^/grant-investment-programs/programs/all/[^/]+"
+    },
+    {
+      "funder": "Edmonton Arts Council",
+      "region": "Alberta",
+      "local": "Edmonton",
+      "pages": [
+        "https://www.edmontonarts.ca/grants"
+      ],
+      "match": "^/calls-funding/funding/"
+    },
+    {
+      "funder": "Creative Saskatchewan",
+      "region": "Saskatchewan",
+      "local": "",
+      "pages": [
+        "https://www.creativesask.ca/our-support/music/"
+      ],
+      "match": "^/(our-support|marketing-showcase)/"
+    },
+    {
+      "funder": "SK Arts",
+      "region": "Saskatchewan",
+      "local": "",
+      "pages": [
+        "https://sk-arts.ca/independent-artists/"
+      ],
+      "exclude": "^/(artists|arts-organizations|community-organizations|schools|students|logos|staff|peer-reviewers|past-grant-recipients|preparing-your-application|how-are-grants-awarded)/?$"
+    },
+    {
+      "funder": "Manitoba Arts Council",
+      "region": "Manitoba",
+      "local": "",
+      "pages": [
+        "https://artscouncil.mb.ca/grants/"
+      ],
+      "match": "^/grants/",
+      "exclude": "how-to-apply"
+    },
+    {
+      "funder": "Manitoba Film & Music",
+      "region": "Manitoba",
+      "local": "",
+      "pages": [
+        "https://www.mbfilmmusic.ca/music/music-funding-programs"
+      ],
+      "match": "^/music/music-funding-programs/"
+    },
+    {
+      "funder": "Winnipeg Arts Council",
+      "region": "Manitoba",
+      "local": "Winnipeg",
+      "pages": [
+        "https://winnipegarts.ca/grants/grants-for-artists"
+      ],
+      "match": "^/grants/."
+    },
+    {
+      "funder": "Ontario Arts Council",
+      "region": "Ontario",
+      "local": "",
+      "pages": [],
+      "sitemap": "https://www.arts.on.ca/sitemap.xml",
+      "match": "^/grants/grant-programs/[^/]+/?$"
+    },
+    {
+      "funder": "Toronto Arts Council",
+      "region": "Ontario",
+      "local": "Toronto",
+      "pages": [
+        "https://torontoartscouncil.org/grants/"
+      ],
+      "match": "^/grants/."
+    },
+    {
+      "funder": "City of Ottawa",
+      "region": "Ontario",
+      "local": "Ottawa",
+      "pages": [
+        "https://ottawa.ca/en/arts-heritage-and-events/funding-calls-and-opportunities/cultural-funding/creation-and-production-fund-artists/program-information-and-deadline-dates"
+      ],
+      "match": "/cultural-funding/"
+    },
+    {
+      "funder": "Region of Waterloo",
+      "region": "Ontario",
+      "local": "Waterloo Region",
+      "pages": [
+        "https://www.regionofwaterloo.ca/ROWArtsFunding"
+      ],
+      "match": "arts-and-culture-grants|arts-funding"
+    },
+    {
+      "funder": "City of Hamilton",
+      "region": "Ontario",
+      "local": "Hamilton",
+      "pages": [
+        "https://www.hamilton.ca/people-programs/community-funding-grant-programs/city-enrichment-fund/cef-arts-program"
+      ],
+      "match": "/city-enrichment-fund/cef-"
+    },
+    {
+      "funder": "London Arts Council",
+      "region": "Ontario",
+      "local": "London",
+      "pages": [
+        "https://www.londonarts.ca/arts-funding",
+        "https://www.londonarts.ca/professional-artists"
+      ],
+      "aliases": [
+        "London Arts Council (for the City of London)"
+      ]
+    },
+    {
+      "funder": "Conseil des arts et des lettres du Québec",
+      "region": "Quebec",
+      "local": "",
+      "pages": [
+        "https://www.calq.gouv.qc.ca/en/grants/grants-programs/artists?tx_solr%5Bpage%5D=1",
+        "https://www.calq.gouv.qc.ca/en/grants/grants-programs/artists?tx_solr%5Bpage%5D=2",
+        "https://www.calq.gouv.qc.ca/en/grants/grants-programs/artists?tx_solr%5Bpage%5D=3",
+        "https://www.calq.gouv.qc.ca/en/grants/grants-programs/artists?tx_solr%5Bpage%5D=4",
+        "https://www.calq.gouv.qc.ca/en/grants/grants-programs/artists?tx_solr%5Bpage%5D=5"
+      ],
+      "match": "^/en/aides/"
+    },
+    {
+      "funder": "artsnb",
+      "region": "New Brunswick",
+      "local": "",
+      "pages": [
+        "https://artsnb.ca/web/programs/"
+      ],
+      "match": "^/web/programs/.",
+      "aliases": [
+        "artsnb (New Brunswick Arts Board)"
+      ]
+    },
+    {
+      "funder": "Music·Musique NB",
+      "region": "New Brunswick",
+      "local": "",
+      "pages": [
+        "https://mid-musicnb.org/"
+      ],
+      "aliases": [
+        "Music·Musique NB (for the Province of New Brunswick)"
+      ]
+    },
+    {
+      "funder": "Arts Nova Scotia",
+      "region": "Nova Scotia",
+      "local": "",
+      "pages": [
+        "https://artsns.ca/programs"
+      ],
+      "match": "^/programs/."
+    },
+    {
+      "funder": "Music Nova Scotia",
+      "region": "Nova Scotia",
+      "local": "",
+      "pages": [
+        "https://musicnovascotia.ca/investment/"
+      ],
+      "exclude": "^/(join-mns|about|board-of-directors|contact|directory|the-well|events|submit|news|export|bmm-report|new-music-thursday|wimatlantic|10197-2)?/?$",
+      "aliases": [
+        "Music Nova Scotia (for the Province of Nova Scotia)"
+      ]
+    },
+    {
+      "funder": "Innovation PEI",
+      "region": "Prince Edward Island",
+      "local": "",
+      "pages": [
+        "https://www.princeedwardisland.ca/en/service/pei-arts-grants-funding"
+      ]
+    },
+    {
+      "funder": "Music PEI",
+      "region": "Prince Edward Island",
+      "local": "",
+      "pages": [
+        "https://www.musicpei.com/funding/investment-programs/"
+      ],
+      "match": "^/funding/"
+    },
+    {
+      "funder": "ArtsNL",
+      "region": "Newfoundland and Labrador",
+      "local": "",
+      "pages": [
+        "https://artsnl.ca/grants/"
+      ],
+      "match": "^/grants/."
+    },
+    {
+      "funder": "MusicNL",
+      "region": "Newfoundland and Labrador",
+      "local": "",
+      "pages": [
+        "https://musicnl.ca/funding/"
+      ]
+    },
+    {
+      "funder": "Government of Yukon",
+      "region": "Yukon",
+      "local": "",
+      "pages": [
+        "https://yukon.ca/en/arts-and-culture/programs-and-funding/apply-professional-artistic-development-funding"
+      ]
+    },
+    {
+      "funder": "Government of the Northwest Territories",
+      "region": "Northwest Territories",
+      "local": "",
+      "pages": [
+        "https://www.iti.gov.nt.ca/en/services/arts",
+        "https://www.iti.gov.nt.ca/en/services/arts?page=1",
+        "https://www.iti.gov.nt.ca/en/services/arts?page=2"
+      ],
+      "match": "art",
+      "aliases": [
+        "Government of the Northwest Territories (ITI)"
+      ]
+    },
+    {
+      "funder": "Government of Nunavut (Culture and Heritage)",
+      "region": "Nunavut",
+      "local": "",
+      "pages": []
+    }
+  ],
+  "searches": [
+    "grants for musicians in {{REGION}} {{YEAR}} (provincial or territorial, plus city arts councils)"
+  ],
+  "nationalSearches": [
+    "new grant programs for Canadian musicians or bands announced in {{YEAR}}",
+    "Canadian grants for Black, Indigenous or racialized musicians {{YEAR}}",
+    "Canadian grants for Deaf or disabled artists that musicians can apply to",
+    "Canadian grants for 2SLGBTQ+ musicians or artists",
+    "foundation grants for independent musicians in Canada (not government)"
+  ]
+}

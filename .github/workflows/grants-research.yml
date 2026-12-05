@@ -1,0 +1,74 @@
+name: Check artist grants
+
+# Monthly grants check: scrape.mjs reads every program page on antarcticstudios.ca/grants and every
+# funder's list of programs (.github/scripts/grants/sources.json), compares them with last month
+# (_src/grants-snapshots.json), saves suggestions to _src/grants-pending.json and emails a summary.
+# No AI and no API key. NOTHING on the live site changes: the owner approves, edits or rejects each
+# suggestion in the site editor (Get updates → Page Content → Grants page), then publishes.
+#
+# Repo secrets: SMTP_USER + SMTP_PASS (Gmail address + app password) for the email; optional
+# GRANTS_EMAIL_TO (defaults to SMTP_USER). Without them the summary is only printed in the log.
+#
+# No `schedule:` on purpose (GitHub's scheduler never fired for this repo, see google-reviews.yml).
+# Started monthly by a cron job on Alex's Raspberry Pi:
+#   0 9 1 * *  gh workflow run grants-research.yml -R antarcticstudios/antarcticstudios.github.io --ref master
+# "Run workflow" on the Actions tab runs it by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: grants-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      GRANTS_EMAIL_TO: ${{ secrets.GRANTS_EMAIL_TO }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check the funders' pages
+        run: node .github/scripts/grants/scrape.mjs
+        env:
+          GRANTS_SUMMARY_FILE: ${{ runner.temp }}/grants-summary.json
+
+      - name: Save suggestions
+        run: |
+          git add _src/grants-pending.json _src/grants-snapshots.json
+          if git diff --cached --quiet; then
+            echo "No new suggestions to save."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Grants check: suggestions for review" -m "Run: ${RUN_URL}"
+          # The reviews bot pushes too; replay on top (this job only touches its two grants files).
+          for i in 1 2 3; do
+            git push && exit 0
+            git pull --rebase
+          done
+          exit 1
+
+      - name: Email the summary
+        run: node .github/scripts/grants/mail.mjs "${{ runner.temp }}/grants-summary.json"
+        env:
+          MAIL_FOOTER: "TO REVIEW\\nOpen the site editor, press \"Get updates\", then go to Page Content → Grants page.\\nApprove, edit or reject each suggestion, then publish from the Publish tab.\\n\\nRun details: ${{ env.RUN_URL }}"
+
+      - name: Email if the check failed
+        if: failure()
+        run: >
+          node .github/scripts/grants/mail.mjs --subject "Grants check failed"
+          --text "The monthly grants check did not finish, so nothing was suggested. Nothing on the site changed.
+          The log says why: ${RUN_URL}"

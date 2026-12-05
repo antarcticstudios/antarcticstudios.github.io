@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!-- GENERATED FILE: do not edit by hand. Edit _src/content.json or _src/templates/grants.html and rebuild with the site editor. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+	<!-- Google tag (gtag.js) -->
+  <script>
+	window.dataLayer = window.dataLayer || [];
+	function gtag(){dataLayer.push(arguments);}
+	gtag('js', new Date());
+
+	gtag('config', '{{site.analyticsId}}');
+
+	// The analytics script is delayed so it never competes with the page itself:
+	// it loads on the visitor's first interaction, or 4 seconds after the page has loaded.
+	// Events sent before then wait in dataLayer and are delivered once it arrives.
+	(function () {
+	  var loaded = false;
+	  var triggers = ['scroll', 'pointerdown', 'keydown', 'touchstart'];
+	  function loadAnalytics() {
+		if (loaded) return;
+		loaded = true;
+		triggers.forEach(function (t) { window.removeEventListener(t, loadAnalytics); });
+		var s = document.createElement('script');
+		s.async = true;
+		s.src = 'https://www.googletagmanager.com/gtag/js?id={{site.analyticsId}}';
+		document.head.appendChild(s);
+	  }
+	  triggers.forEach(function (t) { window.addEventListener(t, loadAnalytics, { passive: true }); });
+	  window.addEventListener('load', function () { setTimeout(loadAnalytics, 4000); });
+	})();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{grants.seoTitle}}</title>
+  <meta name="keywords" content="{{site.keywords}}" />
+  <meta name="author" content="{{site.author}}" />
+  <link rel="stylesheet" href="style.css" />
+
+  <link rel ="icon" type="image/x-icon" href="img/favicon.ico">
+  <link rel="apple-touch-icon" sizes="180x180" href="img/touch.png">
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <!-- Icon font loads without blocking the first paint -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" media="print" onload="this.media='all'"/>
+  <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/></noscript>
+
+  <script type="application/ld+json">
+	{
+	  "@context": "https://schema.org",
+	  "@type": "MusicRecordingStudio",
+	  "name": "Antarctic Music Studios",
+	  "url": "https://antarcticstudios.ca",
+	  "address": {
+		"@type": "PostalAddress",
+		"addressLocality": "Cambridge",
+		"addressRegion": "ON",
+		"addressCountry": "CA"
+	  },
+	  "founder": {
+		"@type": "Person",
+		"name": "{{site.author}}"
+	  },
+	  "sameAs": [
+		"{{contact.instagram}}",
+		"{{contact.facebook}}"
+	  ]
+	}
+  </script>
+  <meta name="description" content="{{grants.seoDescription}}">
+
+  <meta property="og:title" content="{{site.ogTitle}}" />
+  <meta property="og:description" content="{{site.ogDescription}}" />
+  <meta property="og:image" content="{{site.ogImage}}" />
+  <meta property="og:url" content="https://antarcticstudios.ca/grants" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="{{site.twitterTitle}}" />
+  <meta name="twitter:description" content="{{site.twitterDescription}}" />
+  <meta name="twitter:image" content="{{site.ogImage}}" />
+</head>
+<body>
+  <header>
+    <div class="logo"><img src="img/intro/logo.webp" alt="Antarctic Music Studios logo" width="220" height="51"></div>
+    <div class="menu-toggle" onclick="toggleMenu()" role="button" aria-label="Menu">
+      <i class="fas fa-bars"></i>
+    </div>
+    <nav id="navbar">
+      <a href="/">About</a>
+      <a href="/#portfolio">Portfolio</a>
+      <a href="/#reviews">Reviews</a>
+	  <a href="/#studio-gallery">Gallery</a>
+      <a href="/#contact">Contact</a>
+      <a href="/#equipment">Gear</a>
+	  <a href="faq">FAQ and Policies</a>
+	  <a href="grants">Artist Grants</a>
+    </nav>
+  </header>
+
+
+
+
+	<section id="grants">
+    <div class="grants-wrap">
+      <h2 class="grants-title">{{grants.heading}}</h2>
+      <p class="grants-intro">{{grants.intro}}</p>
+      <p class="grants-updated">{{grantsData.count}} programs · last checked {{grantsData.updated}}</p>
+
+      <div class="grants-tips">
+        <h3>{{grants.tipsHeading}}</h3>
+        <ol>
+{{#each grants.tips}}          <li><strong>{{title}}</strong> {{body}}</li>
+{{/each}}        </ol>
+      </div>
+
+      <div class="grants-filters" aria-label="Filter grants">
+        <div class="grants-filter-row">
+          <h3 class="filter-label">Where you live</h3>
+          <button type="button" class="grants-chip active" data-region="">All</button>
+{{#each grantsData.groups}}          <button type="button" class="grants-chip" data-region="{{regionSlug}}">{{region}}</button>
+{{/each}}        </div>
+        <div class="grants-filter-row">
+          <h3 class="filter-label">What it pays for</h3>
+          <button type="button" class="grants-chip active" data-cat="">All</button>
+{{#each grantsData.categories}}          <button type="button" class="grants-chip" data-cat="{{slug}}">{{name}}</button>
+{{/each}}        </div>
+      </div>
+
+      <div id="grants-list">
+{{#each grantsData.groups}}        <details class="grants-region" id="region-{{regionSlug}}" data-region="{{regionSlug}}" open>
+          <summary><h3>{{region}}</h3><span class="grants-count"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+          <div class="grants-rows">
+{{#each grants}}            <article class="grant-row" data-cat="{{categorySlug}}">
+              <div class="grant-head">
+                <p class="grant-tag">{{category}}</p>
+                <h4><a href="{{url}}" target="_blank" rel="noopener">{{name}}</a></h4>
+                <p class="grant-funder">{{funder}}{{local}}</p>
+              </div>
+              <dl class="grant-facts">
+                <div><dt>Amount</dt><dd>{{amount}}</dd></div>
+                <div><dt>Deadline</dt><dd>{{deadline}}</dd></div>
+                <div class="wide"><dt>Who it's for</dt><dd>{{forWho}}</dd></div>
+                <div class="wide"><dt>How to apply</dt><dd>{{howToApply}} <a class="grant-more" href="{{url}}" target="_blank" rel="noopener">Program page&nbsp;<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></a></dd></div>
+              </dl>
+            </article>
+{{/each}}          </div>
+        </details>
+{{/each}}      </div>
+
+      <p class="grants-disclaimer">{{grants.disclaimer}}</p>
+
+      <div class="grants-cta">
+        <h3>{{grants.ctaHeading}}</h3>
+        <p>{{grants.ctaBlurb}}</p>
+        <a class="site-btn" href="/#contact">Get in touch</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function toggleMenu() {
+      const nav = document.getElementById('navbar');
+      nav.classList.toggle('active');
+    }
+    document.querySelectorAll('#navbar a').forEach(function (a) {
+      a.addEventListener('click', function () {
+        document.getElementById('navbar').classList.remove('active');
+      });
+    });
+    // Filters, like the portfolio's: "Where you live" shows that province plus the national
+    // programs; "What it pays for" narrows by category. Regions left empty are hidden.
+    // Each region folds open and shut. Picking a province moves it to the top, open, and folds
+    // National underneath it (still there, one click away); "All" puts everything back.
+    (function () {
+      var region = '', cat = '';
+      var list = document.getElementById('grants-list');
+      var regions = Array.prototype.slice.call(document.querySelectorAll('.grants-region'));
+      function apply(regionChanged) {
+        regions.forEach(function (r) {
+          var rs = r.getAttribute('data-region');
+          var regionOn = !region || rs === region || rs === 'national';
+          var shown = 0;
+          r.querySelectorAll('.grant-row').forEach(function (row) {
+            var on = regionOn && (!cat || row.getAttribute('data-cat') === cat);
+            row.hidden = !on;
+            if (on) shown++;
+          });
+          r.hidden = shown === 0;
+          r.querySelector('.grants-count').textContent = shown + (shown === 1 ? ' program' : ' programs');
+          if (regionChanged) r.open = !region || rs === region;
+        });
+        if (regionChanged) {
+          var picked = region && regions.filter(function (r) { return r.getAttribute('data-region') === region; })[0];
+          (picked ? [picked].concat(regions.filter(function (r) { return r !== picked; })) : regions)
+            .forEach(function (r) { list.appendChild(r); });
+        }
+      }
+      function wire(attr, set) {
+        var btns = document.querySelectorAll('.grants-chip[' + attr + ']');
+        btns.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            btns.forEach(function (b) { b.classList.toggle('active', b === btn); });
+            set(btn.getAttribute(attr));
+            apply(attr === 'data-region');
+          });
+        });
+      }
+      wire('data-region', function (v) { region = v; });
+      wire('data-cat', function (v) { cat = v; });
+      apply(false);
+    })();
+  </script>
+
+</body>
+</html>

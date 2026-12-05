@@ -352,5 +352,41 @@
     ],
     "contactHeading": "Get in Touch",
     "contactBlurb": "If you have any further questions around specifics of your project, or want to inquire about rates, please get in touch!"
+  },
+  "grants": {
+    "seoTitle": "Grants for Canadian Musicians & Artists | Antarctic Music Studios",
+    "seoDescription": "Grants Canadian musicians and artists can apply for: national, provincial and local programs for recording, touring and new work, with who qualifies, how much they pay, deadlines and how to apply.",
+    "heading": "Grants for Canadian Artists",
+    "intro": "Canadian musicians can get public money to record, tour and write. This page lists the programs you can apply to as an artist or band, nationally and in each province, with who qualifies, how much they pay, when they're due and how to apply. We check it against each funder's website every month.",
+    "tipsHeading": "Before you apply",
+    "tips": [
+      {
+        "title": "Make your account early.",
+        "body": "Most funders want a profile on their online portal before you can apply, and some take a few weeks to approve it."
+      },
+      {
+        "title": "Read the guidelines.",
+        "body": "Check who's eligible, which costs they cover, and whether you can get other grants for the same project."
+      },
+      {
+        "title": "Get real quotes.",
+        "body": "A budget built on actual quotes for studio time, mixing, mastering, players and artwork is more convincing than one built on guesses."
+      },
+      {
+        "title": "Pick your best samples.",
+        "body": "Send what they ask for, in the format and length they ask for. A rough demo of the new songs can help."
+      },
+      {
+        "title": "Say what the project is.",
+        "body": "What you're making, who it's for, and what it does for your career. Keep it short and specific."
+      },
+      {
+        "title": "Keep your receipts.",
+        "body": "Decisions usually take two to four months. If you're funded, most programs want a final report before they send the last payment."
+      }
+    ],
+    "disclaimer": "Programs, amounts and deadlines change often, so check the funder's page before you apply. We're not affiliated with any of these funders.",
+    "ctaHeading": "Need a studio quote for your application?",
+    "ctaBlurb": "A lot of recording grants want a quote from the studio you'll be working with. We can put one together for recording, mixing, mastering and session work, and help you get the budget right."
   }
 }

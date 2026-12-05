@@ -1,0 +1,146 @@
+{
+  "generated": "2026-12-05",
+  "source": "automatic",
+  "notes": "",
+  "checkedIds": [
+    "socan-foundation-professional-development",
+    "creative-bc-amplify-bc-career-development",
+    "factor-artist-development",
+    "calgary-arts-development-project-grant-individuals-collectives",
+    "afa-music-individual-project-funding",
+    "creative-saskatchewan-music-tour-support",
+    "bc-arts-council-arts-circulation-touring-individuals",
+    "sk-arts-building-arts-equity-bpoc",
+    "edmonton-arts-council-individuals-collectives",
+    "hamilton-cef-arts-creation-presentation",
+    "manitoba-film-music-perform",
+    "london-arts-council-caip-individual-artists",
+    "cambridge-community-connections-grant",
+    "winnipeg-arts-council-individual-artist",
+    "oac-indigenous-ontario-arts-fund",
+    "region-of-waterloo-arts-funding",
+    "artsnb-career-development",
+    "arts-nova-scotia-grants-to-individuals",
+    "toronto-arts-council-black-arts-projects",
+    "calq-creation",
+    "artsnl-professional-project-grants",
+    "music-nova-scotia-artist-investment",
+    "fpcc-music-program",
+    "socan-foundation-travel-assistance",
+    "creative-bc-amplify-bc-demo-recording",
+    "musicaction-commercialisation-nationale-scene",
+    "ottawa-creation-production-fund-artists",
+    "musicnl-artist-development",
+    "factor-juried-sound-recording-album",
+    "creative-saskatchewan-sound-recording",
+    "bc-arts-council-individual-arts-grants-performing-artists",
+    "cambridge-cultural-awards-bursaries",
+    "sk-arts-independent-artists",
+    "nwt-artist-travel-touring-fund",
+    "oac-ontario-arts-career-development-fund",
+    "manitoba-film-music-produce",
+    "artsnb-creation",
+    "toronto-arts-council-music-creation-recording",
+    "manitoba-arts-council-create",
+    "calq-deplacement",
+    "factor-juried-sound-recording-single-ep",
+    "music-pei-artist-development-fund",
+    "musicaction-production-album",
+    "sk-arts-indigenous-peoples-art-artists",
+    "oac-ontario-arts-creation-fund",
+    "toronto-arts-council-music-projects",
+    "nwt-small-arts-project-fund",
+    "factor-live-performance",
+    "manitoba-arts-council-tour",
+    "oac-ontario-arts-presentation-touring-fund",
+    "musicaction-production-promotion-titres",
+    "factor-songwriter-development",
+    "oac-ontario-deaf-disability-arts-fund",
+    "factor-video",
+    "musicaction-soutien-emergence",
+    "oac-ontario-francophone-arts-fund",
+    "music-nova-scotia-dawn-fund"
+  ],
+  "unconfirmed": [
+    {
+      "id": "canada-council-circulation-and-touring",
+      "name": "Arts Across Canada and Abroad: Circulation and Touring",
+      "funder": "Canada Council for the Arts",
+      "url": "https://canadacouncil.ca/funding/grants/arts-across-canada-and-abroad",
+      "why": "the site asks automated tools not to visit (robots.txt)"
+    },
+    {
+      "id": "canada-council-micro-grants",
+      "name": "Arts Across Canada and Abroad: Micro-grants",
+      "funder": "Canada Council for the Arts",
+      "url": "https://canadacouncil.ca/funding/grants/arts-across-canada-and-abroad",
+      "why": "the site asks automated tools not to visit (robots.txt)"
+    },
+    {
+      "id": "canada-council-cks-short-term-projects",
+      "name": "Creating, Knowing and Sharing: Short-Term Projects",
+      "funder": "Canada Council for the Arts",
+      "url": "https://canadacouncil.ca/funding/grants/creating-knowing-sharing",
+      "why": "the site asks automated tools not to visit (robots.txt)"
+    },
+    {
+      "id": "canada-council-cks-travel",
+      "name": "Creating, Knowing and Sharing: Travel",
+      "funder": "Canada Council for the Arts",
+      "url": "https://canadacouncil.ca/funding/grants/creating-knowing-sharing",
+      "why": "the site asks automated tools not to visit (robots.txt)"
+    },
+    {
+      "id": "canada-council-artistic-creation",
+      "name": "Explore and Create: Artistic Creation",
+      "funder": "Canada Council for the Arts",
+      "url": "https://canadacouncil.ca/funding/grants/upcoming-funding-opportunities/artistic-creation",
+      "why": "the site asks automated tools not to visit (robots.txt)"
+    },
+    {
+      "id": "yukon-advanced-artist-award",
+      "name": "Advanced Artist Award",
+      "funder": "Government of Yukon",
+      "url": "https://yukon.ca/en/arts-and-culture/programs-and-funding/apply-professional-artistic-development-funding",
+      "why": "HTTP 403 (the site blocks automated tools)"
+    },
+    {
+      "id": "yukon-performing-musicians-fund",
+      "name": "Performing Musicians Fund",
+      "funder": "Government of Yukon",
+      "url": "https://yukon.ca/en/doing-business/funding-and-supports-business/apply-funding-grow-your-career-music-industry",
+      "why": "HTTP 403 (the site blocks automated tools)"
+    },
+    {
+      "id": "yukon-touring-artist-fund",
+      "name": "Touring Artist Fund",
+      "funder": "Government of Yukon",
+      "url": "https://yukon.ca/en/touring-artist-fund",
+      "why": "HTTP 403 (the site blocks automated tools)"
+    },
+    {
+      "id": "pei-arts-grants",
+      "name": "PEI Arts Grants (Create, Share, Learn)",
+      "funder": "Innovation PEI",
+      "url": "https://www.princeedwardisland.ca/en/service/pei-arts-grants-funding",
+      "why": "the page only loads in a browser"
+    },
+    {
+      "id": "music-nb-mid-investment-program",
+      "name": "Music Industry Development (MID) Investment Program",
+      "funder": "Music·Musique NB (for the Province of New Brunswick)",
+      "url": "https://mid-musicnb.org/",
+      "why": "UND_ERR_CONNECT_TIMEOUT"
+    }
+  ],
+  "failed": [
+    "Canada Council for the Arts, list of programs: the site asks automated tools not to visit (robots.txt) (https://canadacouncil.ca/funding/grants)",
+    "Government of Yukon, list of programs: HTTP 403 (the site blocks automated tools) (https://yukon.ca/en/arts-and-culture/programs-and-funding/apply-professional-artistic-development-funding)",
+    "Government of the Northwest Territories, list of programs: timed out (https://www.iti.gov.nt.ca/en/services/arts?page=1)",
+    "Guelph Arts Council, list of programs: HTTP 403 (the site blocks automated tools) (https://guelpharts.ca/gac-awards-funds/)",
+    "Innovation PEI, list of programs: the page only loads in a browser (https://www.princeedwardisland.ca/en/service/pei-arts-grants-funding)",
+    "Music·Musique NB, list of programs: UND_ERR_CONNECT_TIMEOUT (https://mid-musicnb.org/)"
+  ],
+  "linkProblems": [],
+  "changes": []
+}

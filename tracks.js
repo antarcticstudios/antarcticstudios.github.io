@@ -76,13 +76,13 @@ const tracks = [
     "ttl": "2026-02-25"
   },
   {
-    "title": "Uppercut - All My Big Dawgs Go To Heaven",
-    "file": "audio/AMBDGTH.mp3",
-    "artwork": "img/portfolio/AMBDGTH.webp",
-    "creditsBroad": ["Production"],
+    "title": "Spectra - Meridian",
+    "file": "audio/Meridian.mp3",
+    "artwork": "img/portfolio/pwodo.webp",
+    "creditsBroad": ["Session & Performance","Mixing & Mastering","Production"],
     "genresBroad": ["Rock"],
-    "credits": ["Engineering","Produced","Mixing","Mastering"],
-    "genres": ["Punk Rock"]
+    "credits": ["Keyboards","Writing","Produced","Mixing","Mastering","Engineering"],
+    "genres": ["Progressive Rock"]
   },
   {
     "title": "Cleansweep - Break All My Bones",
@@ -94,6 +94,24 @@ const tracks = [
     "genres": ["Post Hardcore"]
   },
   {
+    "title": "McVittie - Ionosphere",
+    "file": "audio/ionosphere.mp3",
+    "artwork": "img/portfolio/voltage.webp",
+    "creditsBroad": ["Session & Performance","Mixing & Mastering","Production"],
+    "genresBroad": ["Electronic"],
+    "credits": ["Keyboards","Produced","Mixing","Mastering","Writing","Engineering"],
+    "genres": ["Synthwave"]
+  },
+  {
+    "title": "Uppercut - All My Big Dawgs Go To Heaven",
+    "file": "audio/AMBDGTH.mp3",
+    "artwork": "img/portfolio/AMBDGTH.webp",
+    "creditsBroad": ["Production"],
+    "genresBroad": ["Rock"],
+    "credits": ["Engineering","Produced","Mixing","Mastering"],
+    "genres": ["Punk Rock"]
+  },
+  {
     "title": "Last II - Black Hole",
     "file": "audio/BlackHole.mp3",
     "artwork": "img/portfolio/last2.webp",
@@ -101,15 +119,6 @@ const tracks = [
     "genresBroad": ["Rock"],
     "credits": ["Keyboards"],
     "genres": ["Metal"]
-  },
-  {
-    "title": "Spectra - Meridian",
-    "file": "audio/Meridian.mp3",
-    "artwork": "img/portfolio/pwodo.webp",
-    "creditsBroad": ["Session & Performance","Mixing & Mastering","Production"],
-    "genresBroad": ["Rock"],
-    "credits": ["Keyboards","Writing","Produced","Mixing","Mastering","Engineering"],
-    "genres": ["Progressive Rock"]
   },
   {
     "title": "Made 4 U (Film) - Romantic String Theme & Credits",
@@ -281,15 +290,6 @@ const tracks = [
     "genresBroad": ["Rock"],
     "credits": ["Keyboards"],
     "genres": ["Progressive Rock"]
-  },
-  {
-    "title": "McVittie - Ionosphere",
-    "file": "audio/ionosphere.mp3",
-    "artwork": "img/portfolio/voltage.webp",
-    "creditsBroad": ["Session & Performance","Mixing & Mastering","Production"],
-    "genresBroad": ["Electronic"],
-    "credits": ["Keyboards","Produced","Mixing","Mastering","Writing","Engineering"],
-    "genres": ["Synthwave"]
   },
   {
     "title": "Robot Philosopher - Cosmic Orphan",

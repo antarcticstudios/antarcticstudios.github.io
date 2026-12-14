@@ -57,12 +57,13 @@ const tracks = [
   },
   {
     "title": "Gloryhammer - Demonic Devotion",
-    "file": "audio/Gloryhammer_-_Demonic_Devotion_-_studio_outro_with_sax.mp3",
+    "file": "audio/Demonic_Devotion_Live.mp3",
     "artwork": "img/portfolio/gh.webp",
     "creditsBroad": ["Session & Performance"],
     "genresBroad": ["Rock"],
     "credits": ["Saxophone"],
     "genres": ["Power Metal"],
+    "disclaimer": "Live version with extended sax intro for their 2026 Europe tour.",
     "ttl": "2026-10-16"
   },
   {
